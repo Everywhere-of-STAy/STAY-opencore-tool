@@ -1,0 +1,202 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="OCAT.WinUI.Views.SectionPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:muxc="using:Microsoft.UI.Xaml.Controls"
+    xmlns:models="using:OCAT.WinUI.Models"
+    Background="Transparent">
+
+    <Page.Resources>
+        <!-- 表格列统一宽度，列头与数据行共用，保证对齐 -->
+        <x:Double x:Key="CellWidth">190</x:Double>
+        <x:Double x:Key="RowHeight">40</x:Double>
+    </Page.Resources>
+
+    <Grid Padding="28,20,28,16" RowSpacing="12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- 节标题区 -->
+        <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="12">
+            <FontIcon x:Name="SectionGlyph" Glyph="&#xE770;" FontSize="22"
+                      Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+            <StackPanel>
+                <TextBlock x:Name="SectionTitle" Text="ACPI" FontSize="22" FontWeight="SemiBold" />
+                <TextBlock x:Name="SectionDesc" Text="" FontSize="12" TextWrapping="Wrap"
+                           Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+            </StackPanel>
+        </StackPanel>
+
+        <!-- 未打开文档提示 -->
+        <Border x:Name="EmptyHint" Grid.Row="1" Visibility="Collapsed"
+                HorizontalAlignment="Center" VerticalAlignment="Center" Padding="40" CornerRadius="14"
+                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1">
+            <StackPanel HorizontalAlignment="Center" Spacing="6">
+                <FontIcon Glyph="&#xE8F1;" FontSize="40" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                <TextBlock Text="请先打开或加载一份配置" FontSize="16" HorizontalAlignment="Center" />
+                <TextBlock Text="返回「概览」点击“打开文件”或“加载示例”"
+                           FontSize="13" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+            </StackPanel>
+        </Border>
+
+        <!-- 编辑区：子标签 + 表格/字段 -->
+        <Grid x:Name="EditorGrid" Grid.Row="1" Visibility="Collapsed">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <!-- 子标签条形（Add / Delete / Patch / Quirks ...），仿原版 listSub -->
+            <Border Grid.Row="0" Margin="0,0,0,10" Padding="4" CornerRadius="14"
+                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1">
+                <muxc:TabView x:Name="SubTabs" IsTabStop="False"
+                              TabWidthMode="SizeToContent" CanReorderTabs="False"
+                              SelectionChanged="SubTabs_SelectionChanged"
+                              Background="Transparent">
+                    <muxc:TabView.TabStripHeader>
+                        <Border Width="0" />
+                    </muxc:TabView.TabStripHeader>
+                </muxc:TabView>
+            </Border>
+
+            <!-- 当前子标签内容 -->
+            <Grid x:Name="SubContent" Grid.Row="1">
+                <!-- ===== 表格视图（Array of Dictionary）===== -->
+                <Grid x:Name="TableView" Visibility="Collapsed">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <!-- 操作按钮：仿原版 + / - / ↑ / ↓ -->
+                    <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="6" Margin="0,0,0,10">
+                        <Button x:Name="AddRowBtn" Click="AddRowBtn_Click" ToolTipService.ToolTip="新增一行">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <FontIcon Glyph="&#xE710;" FontSize="14" />
+                                <TextBlock Text="添加" FontSize="13" />
+                            </StackPanel>
+                        </Button>
+                        <Button x:Name="DelRowBtn" Click="DelRowBtn_Click" ToolTipService.ToolTip="删除选中行">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <FontIcon Glyph="&#xE74D;" FontSize="14" />
+                                <TextBlock Text="删除" FontSize="13" />
+                            </StackPanel>
+                        </Button>
+                        <Button x:Name="UpRowBtn" Click="UpRowBtn_Click" ToolTipService.ToolTip="上移">
+                            <FontIcon Glyph="&#xE70E;" FontSize="14" />
+                        </Button>
+                        <Button x:Name="DownRowBtn" Click="DownRowBtn_Click" ToolTipService.ToolTip="下移">
+                            <FontIcon Glyph="&#xE70D;" FontSize="14" />
+                        </Button>
+                        <TextBlock x:Name="TableStatus" Text="" FontSize="12" VerticalAlignment="Center"
+                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" Margin="12,0,0,0" />
+                    </StackPanel>
+
+                    <!-- 表格：列头 + 数据行（横向滚动，列宽统一） -->
+                    <Border Grid.Row="1" CornerRadius="14" Padding="0"
+                            Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1">
+                        <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+                            <StackPanel>
+                                <!-- 列头 -->
+                                <Border BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="0,0,0,1"
+                                        Background="{ThemeResource LayerFillColorDefaultBrush}">
+                                    <ItemsControl x:Name="ColumnHeaders">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <StackPanel Orientation="Horizontal" />
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="x:String">
+                                                <Border Width="{StaticResource CellWidth}" Padding="8,10">
+                                                    <TextBlock Text="{x:Bind}" FontSize="12" FontWeight="SemiBold"
+                                                               TextTrimming="CharacterEllipsis" />
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </Border>
+                                <!-- 数据行 -->
+                                <ListView x:Name="TableRows" SelectionMode="Single"
+                                          SelectionChanged="TableRows_SelectionChanged">
+                                    <ListView.ItemContainerStyle>
+                                        <Style TargetType="ListViewItem">
+                                            <Setter Property="MinHeight" Value="40" />
+                                            <Setter Property="Padding" Value="0" />
+                                            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                        </Style>
+                                    </ListView.ItemContainerStyle>
+                                    <ListView.ItemTemplate>
+                                        <DataTemplate x:DataType="models:TableRow">
+                                            <Border BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                                    BorderThickness="0,0,0,1" Padding="0,4">
+                                                <ItemsControl ItemsSource="{x:Bind Cells}">
+                                                    <ItemsControl.ItemsPanel>
+                                                        <ItemsPanelTemplate>
+                                                            <StackPanel Orientation="Horizontal" />
+                                                        </ItemsPanelTemplate>
+                                                    </ItemsControl.ItemsPanel>
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate x:DataType="models:TableCell">
+                                                            <Grid Width="{StaticResource CellWidth}" Padding="4,0">
+                                                                <!-- 布尔列：复选框 -->
+                                                                <CheckBox Content="{x:Bind Column}" IsChecked="{x:Bind BoolValue, Mode=TwoWay}"
+                                                                          Visibility="{x:Bind BoolVisibility}"
+                                                                          FontSize="12" MinWidth="0" />
+                                                                <!-- 文本列：输入框 -->
+                                                                <TextBox Text="{x:Bind Text, Mode=TwoWay}"
+                                                                         Visibility="{x:Bind TextVisibility}"
+                                                                         FontSize="12" FontFamily="Consolas"
+                                                                         Height="30" Padding="6,4" />
+                                                            </Grid>
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ListView.ItemTemplate>
+                                </ListView>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </Border>
+
+                    <TextBlock Grid.Row="2" Text="修改后点击顶部「保存」写回 config.plist"
+                               FontSize="11" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Margin="0,8,0,0" />
+                </Grid>
+
+                <!-- ===== 字段视图（Dictionary，如 Quirks / Boot / Security）===== -->
+                <Border x:Name="FieldsView" Visibility="Collapsed" CornerRadius="14" Padding="20"
+                        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <ItemsControl x:Name="FieldList">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="models:TableCell">
+                                    <Grid Margin="0,3" ColumnSpacing="12">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="300" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="{x:Bind Column}" VerticalAlignment="Center" FontSize="13"
+                                                   FontFamily="Consolas" TextWrapping="Wrap" />
+                                        <CheckBox Grid.Column="1" Content="启用" IsChecked="{x:Bind BoolValue, Mode=TwoWay}"
+                                                  Visibility="{x:Bind BoolVisibility}" />
+                                        <TextBox Grid.Column="1" Text="{x:Bind Text, Mode=TwoWay}"
+                                                 Visibility="{x:Bind TextVisibility}" FontSize="13" FontFamily="Consolas" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </Border>
+            </Grid>
+        </Grid>
+    </Grid>
+</Page>

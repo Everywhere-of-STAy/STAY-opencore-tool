@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page x:Class="OCAT.WinUI.Views.DatabasePage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:muxc="using:Microsoft.UI.Xaml.Controls">
+
+    <Grid Padding="28,24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0">
+            <TextBlock Text="配置数据库" FontSize="24" FontWeight="SemiBold" />
+            <TextBlock Text="内置 43 份 Intel / AMD 基础配置（源自 Dortania OpenCore 安装指南）"
+                       FontSize="13" Opacity="0.7" />
+        </StackPanel>
+
+        <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,20,0,16">
+            <TextBox PlaceholderText="搜索 CPU / 机型…" Width="280" Text="{Binding Filter, UpdateSourceTrigger=PropertyChanged}" />
+            <Button Content="加载配置" Click="Load_Click" />
+            <Button Content="生成 EFI" Click="GenerateEfi_Click" />
+            <Button Content="备份 EFI" Click="Backup_Click" />
+            <Button Content="打开目录" Click="OpenDir_Click" />
+        </StackPanel>
+
+        <Border Grid.Row="2" BorderThickness="1" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" CornerRadius="14">
+            <ListView ItemsSource="{Binding Configs}" SelectedItem="{Binding SelectedConfig, Mode=TwoWay}" SelectionMode="Single">
+                <ListView.ItemTemplate>
+                    <DataTemplate>
+                        <Grid ColumnDefinitions="Auto,*" Padding="4">
+                            <Border Grid.Column="0" Background="{ThemeResource AccentFillColorDefaultBrush}" CornerRadius="4" Padding="8,3" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding Platform}" FontSize="11" Foreground="White" />
+                            </Border>
+                            <TextBlock Grid.Column="1" Text="{Binding DisplayName}" VerticalAlignment="Center" FontSize="14" />
+                        </Grid>
+                    </DataTemplate>
+                </ListView.ItemTemplate>
+            </ListView>
+        </Border>
+
+        <muxc:InfoBar Grid.Row="3" Margin="0,12,0,0" IsOpen="True" Severity="Informational"
+                      Message="{Binding Status}" />
+    </Grid>
+</Page>

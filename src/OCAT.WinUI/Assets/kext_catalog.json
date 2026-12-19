@@ -1,0 +1,1185 @@
+[
+ {
+  "name": "Lilu",
+  "description": "For arbitrary kext, library, and program patching",
+  "category": "Required",
+  "required": true,
+  "requires": [],
+  "owner": "acidanthera",
+  "repo": "Lilu",
+  "downloadUrl": "",
+  "downloadFilename": ""
+ },
+ {
+  "name": "VirtualSMC",
+  "description": "Advanced Apple SMC emulator in the kernel",
+  "category": "Required",
+  "required": true,
+  "requires": [
+   "Lilu"
+  ],
+  "owner": "acidanthera",
+  "repo": "VirtualSMC",
+  "downloadUrl": "",
+  "downloadFilename": ""
+ },
+ {
+  "name": "SMCBatteryManager",
+  "description": "Manages, monitors, and reports on battery status",
+  "category": "VirtualSMC Plugins",
+  "required": false,
+  "requires": [
+   "Lilu",
+   "VirtualSMC"
+  ],
+  "owner": "acidanthera",
+  "repo": "VirtualSMC",
+  "downloadUrl": "",
+  "downloadFilename": ""
+ },
+ {
+  "name": "SMCDellSensors",
+  "description": "Enables fan monitoring and control on Dell computers",
+  "category": "VirtualSMC Plugins",
+  "required": false,
+  "requires": [
+   "Lilu",
+   "VirtualSMC"
+  ],
+  "owner": "acidanthera",
+  "repo": "VirtualSMC",
+  "downloadUrl": "",
+  "downloadFilename": ""
+ },
+ {
+  "name": "SMCLightSensor",
+  "description": "Allows system utilize ambient light sensor device",
+  "category": "VirtualSMC Plugins",
+  "required": false,
+  "requires": [
+   "Lilu",
+   "VirtualSMC"
+  ],
+  "owner": "acidanthera",
+  "repo": "VirtualSMC",
+  "downloadUrl": "",
+  "downloadFilename": ""
+ },
+ {
+  "name": "SMCProcessor",
+  "description": "Manages Intel CPU temperature sensors",
+  "category": "VirtualSMC Plugins",
+  "required": false,
+  "requires": [
+   "Lilu",
+   "VirtualSMC"
+  ],
+  "owner": "acidanthera",
+  "repo": "VirtualSMC",
+  "downloadUrl": "",
+  "downloadFilename": ""
+ },
+ {
+  "name": "SMCRadeonSensors",
+  "description": "Provides temperature readings for AMD GPUs",
+  "category": "VirtualSMC Plugins",
+  "required": false,
+  "requires": [
+   "Lilu",
+   "VirtualSMC"
+  ],
+  "owner": "ChefKissInc",
+  "repo": "SMCRadeonSensors",
+  "downloadUrl": "",
+  "downloadFilename": ""
+ },
+ {
+  "name": "SMCSuperIO",
+  "description": "Monitoring hardware sensors and controlling fan speeds",
+  "category": "VirtualSMC Plugins",
+  "required": false,
+  "requires": [
+   "Lilu",
+   "VirtualSMC"
+  ],
+  "owner": "acidanthera",
+  "repo": "VirtualSMC",
+  "downloadUrl": "",
+  "downloadFilename": ""
+ },
+ {
+  "name": "NootRX",
+  "description": "The rDNA 2 dGPU support patch kext",
+  "category": "Graphics",
+  "required": false,
+  "requires": [
+   "Lilu"
+  ],
+  "owner": "ChefKissInc",
+  "repo": "NootRX",
+  "downloadUrl": "",
+  "downloadFilename": ""
+ },
+ {
+  "name": "NootedRed",
+  "description": "The AMD Vega iGPU support kext",
+  "category": "Graphics",
+  "required": false,
+  "requires": [
+   "Lilu"
+  ],
+  "owner": "ChefKissInc",
+  "repo": "NootedRed",
+  "downloadUrl": "",
+  "downloadFilename": ""
+ },
+ {
+  "name": "WhateverXe",
+  "description": "Graphics drivers for Intel Xe iGPUs",
+  "category": "Graphics",
+  "required": false,
+  "requires": [
+   "Lilu",
+   "AMFIPass"
+  ],
+  "owner": "b00t0x",
+  "repo": "WhateverXe",
+  "downloadUrl": "",
+  "downloadFilename": ""
+ },
+ {
+  "name": "WhateverGreen",
+  "description": "Various patches necessary for GPUs are pre-supported",
+  "category": "Graphics",
+  "required": false,
+  "requires": [
+   "Lilu"
+  ],
+  "owner": "acidanthera",
+  "repo": "WhateverGreen",
+  "downloadUrl": "",
+  "downloadFilename": ""
+ },
+ {
+  "name": "AppleALC",
+  "description": "Native macOS HD audio for not officially supported codecs",
+  "category": "Audio",
+  "required": false,
+  "requires": [
+   "Lilu"
+  ],
+  "owner": "acidanthera",
+  "repo": "AppleALC",
+  "downloadUrl": "",
+  "downloadFilename": ""
+ },
+ {
+  "name": "SimpleHDA",
+  "description": "Restore AppleHDA on Tahoe through OpenCore without root patches",
+  "category": "Audio",
+  "required": false,
+  "requires": [
+   "Lilu"
+  ],
+  "owner": "laobamac",
+  "repo": "SimpleHDA",
+  "downloadUrl": "",
+  "downloadFilename": ""
+ },
+ {
+  "name": "AirPortAtheros40-Tahoe",
+  "description": "Enable Atheros Wi-Fi adapters on macOS Tahoe",
+  "category": "Wi-Fi",
+  "required": false,
+  "requires": [
+   "IO80211ElCap"
+  ],
+  "owner": "",
+  "repo": "",
+  "downloadUrl": "https://raw.githubusercontent.com/dortania/OpenCore-Legacy-Patcher/main/payloads/Kexts/Wifi/AirPortAtheros40-Tahoe-v1.0.1.zip",
+  "downloadFilename": ""
+ },
+ {
+  "name": "AirportBrcmFixup",
+  "description": "Patches required for non-native Broadcom Wi-Fi cards",
+  "category": "Wi-Fi",
+  "required": false,
+  "requires": [
+   "Lilu"
+  ],
+  "owner": "acidanthera",
+  "repo": "AirportBrcmFixup",
+  "downloadUrl": "",
+  "downloadFilename": ""
+ },
+ {
+  "name": "AirPortBrcmNIC-Tahoe",
+  "description": "Enable Broadcom Wi-Fi adapters on macOS Tahoe",
+  "category": "Wi-Fi",
+  "required": false,
+  "requires": [
+   "IO80211FamilyLegacy"
+  ],
+  "owner": "",
+  "repo": "",
+  "downloadUrl": "https://raw.githubusercontent.com/dortania/OpenCore-Legacy-Patcher/main/payloads/Kexts/Wifi/AirPortBrcmNIC-Tahoe-v1.0.0.zip",
+  "downloadFilename": ""
+ },
+ {
+  "name": "AirportItlwm",
+  "description": "Intel Wi-Fi driver support the native macOS Wi-Fi interface",
+  "category": "Wi-Fi",
+  "required": false,
+  "requires": [],
+  "owner": "DexterSLamb",
+  "repo": "itlwm",
+  "downloadUrl": "",
+  "downloadFilename": ""
+ },
+ {
+  "name": "ForbiddenItlwm",
+  "description": "Intel Wi-Fi driver with native macOS Wi-Fi interface and AWDL support",
+  "category": "Wi-Fi",
+  "required": false,
+  "requires": [],
+  "owner": "retropineaple",
+  "repo": "ForbiddenItlwm",
+  "downloadUrl": "",
+  "downloadFilename": ""
+ },
+ {
+  "name": "AirPort_RTW89",
+  "description": "Realtek RTW89 PCIe Wi-Fi driver",
+  "category": "Wi-Fi",
+  "required": false,
+  "requires": [],
+  "owner": "FranciumOS-org",
+  "repo": "AirPort_RTW89",
+  "downloadUrl": "",
+  "downloadFilename": ""
+ },
+ {
+  "name": "corecaptureElCap",
+  "description": "Enable legacy Qualcomm Atheros Wireless cards",
+  "category": "Wi-Fi",
+  "required": false,
+  "requires": [
+   "IO80211ElCap"
+  ],
+  "owner": "",
+  "repo": "",
+  "downloadUrl": "https://github.com/dortania/OpenCore-Legacy-Patcher/raw/refs/heads/main/payloads/Kexts/Wifi/corecaptureElCap-v1.0.2.zip",
+  "downloadFilename": ""
+ },
+ {
+  "name": "Feixiao",
+  "description": "Realtek WLAN (rtw88) driver",
+  "category": "Wi-Fi",
+  "required": false,
+  "requires": [],
+  "owner": "JoMei9019-real",
+  "repo": "Feixiao",
+  "downloadUrl": "",
+  "downloadFilename": ""
+ },
+ {
+  "name": "IO80211ElCap",
+  "description": "Enable legacy Qualcomm Atheros Wireless cards",
+  "category": "Wi-Fi",
+  "required": false,
+  "requires": [
+   "corecaptureElCap"
+  ],
+  "owner": "",
+  "repo": "",
+  "downloadUrl": "https://github.com/dortania/OpenCore-Legacy-Patcher/raw/refs/heads/main/payloads/Kexts/Wifi/IO80211ElCap-v2.0.1.zip",
+  "downloadFilename": ""
+ },
+ {
+  "name": "IO80211FamilyLegacy",
+  "description": "Enable legacy Apple Wireless adapters",
+  "category": "Wi-Fi",
+  "required": false,
+  "requires": [
+   "AMFIPass",
+   "IOSkywalkFamily"
+  ],
+  "owner": "",
+  "repo": "",
+  "downloadUrl": "https://github.com/dortania/OpenCore-Legacy-Patcher/raw/main/payloads/Kexts/Wifi/IO80211FamilyLegacy-v1.0.0.zip",
+  "downloadFilename": ""
+ },
+ {
+  "name": "IOSkywalkFamily",
+  "description": "Enable legacy Apple Wireless adapters",
+  "category": "Wi-Fi",
+  "required": false,
+  "requires": [
+   "AMFIPass",
+   "IO80211FamilyLegacy"
+  ],
+  "owner": "",
+  "repo": "",
+  "downloadUrl": "https://github.com/dortania/OpenCore-Legacy-Patcher/raw/main/payloads/Kexts/Wifi/IOSkywalkFamily-v1.2.0.zip",
+  "downloadFilename": ""
+ },
+ {
+  "name": "itlwm",
+  "description": "Intel Wi-Fi drivers. Spoofs as Ethernet and connects to Wi-Fi via Heliport",
+  "category": "Wi-Fi",
+  "required": false,
+  "requires": [],
+  "owner": "DexterSLamb",
+  "repo": "itlwm",
+  "downloadUrl": "",
+  "downloadFilename": ""
+ },
+ {
+  "name": "SimpleBCM",
+  "description": "Restore Broadcom Wi-Fi with native Skywalk without root patches",
+  "category": "Wi-Fi",
+  "required": false,
+  "requires": [],
+  "owner": "laobamac",
+  "repo": "SimpleBCM",
+  "downloadUrl": "",
+  "downloadFilename": ""
+ },
+ {
+  "name": "Ath3kBT",
+  "description": "Uploads firmware to enable Atheros Bluetooth support",
+  "category": "Bluetooth",
+  "required": false,
+  "requires": [
+   "Ath3kBTInjector"
+  ],
+  "owner": "zxystd",
+  "repo": "AthBluetoothFirmware",
+  "downloadUrl": "",
+  "downloadFilename": ""
+ },
+ {
+  "name": "Ath3kBTInjector",
+  "description": "Uploads firmware to enable Atheros Bluetooth support",
+  "category": "Bluetooth",
+  "required": false,
+  "requires": [
+   "Ath3kBT"
+  ],
+  "owner": "zxystd",
+  "repo": "AthBluetoothFirmware",
+  "downloadUrl": "",
+  "downloadFilename": ""
+ },
+ {
+  "name": "BlueToolFixup",
+  "description": "Patches Bluetooth stack to support third-party cards",
+  "category": "Bluetooth",
+  "required": false,
+  "requires": [
+   "Lilu"
+  ],
+  "owner": "acidanthera",
+  "repo": "BrcmPatchRAM",
+  "downloadUrl": "",
+  "downloadFilename": ""
+ },
+ {
+  "name": "BrcmBluetoothInjector",
+  "description": "Enables the Broadcom Bluetooth on/off switch on older versions",
+  "category": "Bluetooth",
+  "required": false,
+  "requires": [],
+  "owner": "acidanthera",
+  "repo": "BrcmPatchRAM",
+  "downloadUrl": "",
+  "downloadFilename": ""
+ },
+ {
+  "name": "BrcmFirmwareData",
+  "description": "Applies PatchRAM updates for Broadcom RAMUSB based devices",
+  "category": "Bluetooth",
+  "required": false,
+  "requires": [],
+  "owner": "acidanthera",
+  "repo": "BrcmPatchRAM",
+  "downloadUrl": "",
+  "downloadFilename": ""
+ },
+ {
+  "name": "BrcmPatchRAM2",
+  "description": "Applies PatchRAM updates for Broadcom RAMUSB based devices",
+  "category": "Bluetooth",
+  "required": false,
+  "requires": [
+   "BrcmFirmwareData"
+  ],
+  "owner": "acidanthera",
+  "repo": "BrcmPatchRAM",
+  "downloadUrl": "",
+  "downloadFilename": ""
+ },
+ {
+  "name": "BrcmPatchRAM3",
+  "description": "Applies PatchRAM updates for Broadcom RAMUSB based devices",
+  "category": "Bluetooth",
+  "required": false,
+  "requires": [
+   "BrcmFirmwareData"
+  ],
+  "owner": "acidanthera",
+  "repo": "BrcmPatchRAM",
+  "downloadUrl": "",
+  "downloadFilename": ""
+ },
+ {
+  "name": "IntelBluetoothFirmware",
+  "description": "Uploads firmware to enable Intel Bluetooth support",
+  "category": "Bluetooth",
+  "required": false,
+  "requires": [],
+  "owner": "lshbluesky",
+  "repo": "IntelBluetoothFirmware",
+  "downloadUrl": "",
+  "downloadFilename": ""
+ },
+ {
+  "name": "BTLEAdvFixup",
+  "description": "Adds AWDL support on Intel Bluetooth",
+  "category": "Bluetooth",
+  "required": false,
+  "requires": [
+   "Lilu",
+   "IntelBluetoothFirmware",
+   "ForbiddenItlwm"
+  ],
+  "owner": "retropineaple",
+  "repo": "ForbiddenItlwm",
+  "downloadUrl": "",
+  "downloadFilename": ""
+ },
+ {
+  "name": "IntelBTPatcher",
+  "description": "Fixes Intel Bluetooth bugs for better connectivity",
+  "category": "Bluetooth",
+  "required": false,
+  "requires": [
+   "Lilu",
+   "IntelBluetoothFirmware"
+  ],
+  "owner": "lshbluesky",
+  "repo": "IntelBluetoothFirmware",
+  "downloadUrl": "",
+  "downloadFilename": ""
+ },
+ {
+  "name": "IntelBluetoothInjector",
+  "description": "Enables the Intel Bluetooth on/off switch on older versions",
+  "category": "Bluetooth",
+  "required": false,
+  "requires": [
+   "IntelBluetoothFirmware"
+  ],
+  "owner": "lshbluesky",
+  "repo": "IntelBluetoothFirmware",
+  "downloadUrl": "",
+  "downloadFilename": ""
+ },
+ {
+  "name": "RealtekBluetoothFirmware",
+  "description": "Uploads firmware to enable Realtek Bluetooth support",
+  "category": "Bluetooth",
+  "required": false,
+  "requires": [],
+  "owner": "thegwchr",
+  "repo": "RealtekBluetoothFirmware",
+  "downloadUrl": "",
+  "downloadFilename": ""
+ },
+ {
+  "name": "AppleIGB",
+  "description": "Provides support for Intel's IGB Ethernet controllers",
+  "category": "Ethernet",
+  "required": false,
+  "requires": [],
+  "owner": "donatengit",
+  "repo": "AppleIGB",
+  "downloadUrl": "https://github.com/lzhoang2801/lzhoang2801.github.io/raw/main/public/extra-files/AppleIGB-v5.11.4.zip",
+  "downloadFilename": ""
+ },
+ {
+  "name": "AppleIGC",
+  "description": "Provides support for Intel 2.5G Ethernet(i225/i226)",
+  "category": "Ethernet",
+  "required": false,
+  "requires": [],
+  "owner": "SongXiaoXi",
+  "repo": "AppleIGC",
+  "downloadUrl": "",
+  "downloadFilename": ""
+ },
+ {
+  "name": "AtherosE2200Ethernet",
+  "description": "Provides support for Atheros E2200 family",
+  "category": "Ethernet",
+  "required": false,
+  "requires": [],
+  "owner": "Mieze",
+  "repo": "AtherosE2200Ethernet",
+  "downloadUrl": "",
+  "downloadFilename": ""
+ },
+ {
+  "name": "CatalinaBCM5701Ethernet",
+  "description": "Provides support for Broadcom BCM57XX Ethernet series",
+  "category": "Ethernet",
+  "required": false,
+  "requires": [],
+  "owner": "",
+  "repo": "",
+  "downloadUrl": "https://github.com/dortania/OpenCore-Legacy-Patcher/raw/refs/heads/main/payloads/Kexts/Ethernet/CatalinaBCM5701Ethernet-v1.0.2.zip",
+  "downloadFilename": ""
+ },
+ {
+  "name": "HoRNDIS",
+  "description": "Use the USB tethering mode of the Android phone to access the Internet",
+  "category": "Ethernet",
+  "required": false,
+  "requires": [],
+  "owner": "TomHeaven",
+  "repo": "HoRNDIS",
+  "downloadUrl": "https://github.com/TomHeaven/HoRNDIS/releases/download/rel9.3_2/Release.zip",
+  "downloadFilename": ""
+ },
+ {
+  "name": "IntelLucy",
+  "description": "Provides support for Intel X500 family",
+  "category": "Ethernet",
+  "required": false,
+  "requires": [],
+  "owner": "Mieze",
+  "repo": "IntelLucy",
+  "downloadUrl": "",
+  "downloadFilename": ""
+ },
+ {
+  "name": "IntelMausiEthernet",
+  "description": "Intel Ethernet LAN driver for macOS",
+  "category": "Ethernet",
+  "required": false,
+  "requires": [],
+  "owner": "CloverHackyColor",
+  "repo": "IntelMausiEthernet",
+  "downloadUrl": "",
+  "downloadFilename": ""
+ },
+ {
+  "name": "LucyRTL8125Ethernet",
+  "description": "Provides support for Realtek RTL8125 family",
+  "category": "Ethernet",
+  "required": false,
+  "requires": [],
+  "owner": "Mieze",
+  "repo": "LucyRTL8125Ethernet",
+  "downloadUrl": "",
+  "downloadFilename": ""
+ },
+ {
+  "name": "NullEthernet",
+  "description": "Creates a Null Ethernet when no supported network hardware is present",
+  "category": "Ethernet",
+  "required": false,
+  "requires": [],
+  "owner": "RehabMan",
+  "repo": "os-x-null-ethernet",
+  "downloadUrl": "https://bitbucket.org/RehabMan/os-x-null-ethernet/downloads/RehabMan-NullEthernet-2016-1220.zip",
+  "downloadFilename": ""
+ },
+ {
+  "name": "RealtekRTL8100",
+  "description": "Provides support for Realtek RTL8100 family",
+  "category": "Ethernet",
+  "required": false,
+  "requires": [],
+  "owner": "Mieze",
+  "repo": "RealtekRTL8100",
+  "downloadUrl": "https://github.com/lzhoang2801/lzhoang2801.github.io/raw/main/public/extra-files/RealtekRTL8100-v2.0.1.zip",
+  "downloadFilename": ""
+ },
+ {
+  "name": "RealtekRTL8111",
+  "description": "Provides support for Realtek RTL8111/8168 family",
+  "category": "Ethernet",
+  "required": false,
+  "requires": [],
+  "owner": "Mieze",
+  "repo": "RTL8111_driver_for_OS_X",
+  "downloadUrl": "https://github.com/Mieze/RTL8111_driver_for_OS_X/releases/download/2.4.2/RealtekRTL8111-V2.4.2.zip",
+  "downloadFilename": ""
+ },
+ {
+  "name": "RTL812xLucy",
+  "description": "A new macOS driver for the Realtek RTL812x family",
+  "category": "Ethernet",
+  "required": false,
+  "requires": [],
+  "owner": "Mieze",
+  "repo": "RTL812xLucy",
+  "downloadUrl": "",
+  "downloadFilename": ""
+ },
+ {
+  "name": "GenericUSBXHCI",
+  "description": "Fixes USB 3.0 issues found on some Ryzen APU-based",
+  "category": "USB",
+  "required": false,
+  "requires": [],
+  "owner": "RattletraPM",
+  "repo": "GUX-RyzenXHCIFix",
+  "downloadUrl": "",
+  "downloadFilename": ""
+ },
+ {
+  "name": "XHCI-unsupported",
+  "description": "Enables USB 3.0 support for unsupported xHCI controllers",
+  "category": "USB",
+  "required": false,
+  "requires": [],
+  "owner": "daliansky",
+  "repo": "OS-X-USB-Inject-All",
+  "downloadUrl": "https://github.com/daliansky/OS-X-USB-Inject-All/releases/download/v0.8.0/XHCI-unsupported.kext.zip",
+  "downloadFilename": ""
+ },
+ {
+  "name": "AlpsHID",
+  "description": "Brings native multitouch support to the Alps I2C touchpad",
+  "category": "Input",
+  "required": false,
+  "requires": [
+   "VoodooI2C"
+  ],
+  "owner": "blankmac",
+  "repo": "AlpsHID",
+  "downloadUrl": "",
+  "downloadFilename": ""
+ },
+ {
+  "name": "VoodooInput",
+  "description": "Provides Magic Trackpad 2 software emulation for arbitrary input sources",
+  "category": "Input",
+  "required": false,
+  "requires": [],
+  "owner": "acidanthera",
+  "repo": "VoodooInput",
+  "downloadUrl": "",
+  "downloadFilename": ""
+ },
+ {
+  "name": "VoodooPS2Controller",
+  "description": "Provides support for PS/2 keyboards, trackpads, and mouse",
+  "category": "Input",
+  "required": false,
+  "requires": [],
+  "owner": "acidanthera",
+  "repo": "VoodooPS2",
+  "downloadUrl": "",
+  "downloadFilename": ""
+ },
+ {
+  "name": "VoodooRMI",
+  "description": "Synaptic Trackpad kext over SMBus/I2C",
+  "category": "Input",
+  "required": false,
+  "requires": [],
+  "owner": "VoodooSMBus",
+  "repo": "VoodooRMI",
+  "downloadUrl": "",
+  "downloadFilename": ""
+ },
+ {
+  "name": "VoodooSMBus",
+  "description": "i2c-i801 + ELAN SMBus Touchpad kext",
+  "category": "Input",
+  "required": false,
+  "requires": [],
+  "owner": "VoodooSMBus",
+  "repo": "VoodooSMBus",
+  "downloadUrl": "",
+  "downloadFilename": ""
+ },
+ {
+  "name": "VoodooI2C",
+  "description": "Intel I2C controller and slave device drivers",
+  "category": "Input",
+  "required": false,
+  "requires": [],
+  "owner": "VoodooI2C",
+  "repo": "VoodooI2C",
+  "downloadUrl": "",
+  "downloadFilename": ""
+ },
+ {
+  "name": "VoodooI2CAtmelMXT",
+  "description": "A satellite kext for Atmel MXT I2C touchscreen",
+  "category": "Input",
+  "required": false,
+  "requires": [
+   "VoodooI2C"
+  ],
+  "owner": "VoodooI2C",
+  "repo": "VoodooI2C",
+  "downloadUrl": "",
+  "downloadFilename": ""
+ },
+ {
+  "name": "VoodooI2CELAN",
+  "description": "A satellite kext for ELAN I2C touchpads",
+  "category": "Input",
+  "required": false,
+  "requires": [
+   "VoodooI2C"
+  ],
+  "owner": "VoodooI2C",
+  "repo": "VoodooI2C",
+  "downloadUrl": "",
+  "downloadFilename": ""
+ },
+ {
+  "name": "VoodooI2CFTE",
+  "description": "A satellite kext for FTE based touchpads",
+  "category": "Input",
+  "required": false,
+  "requires": [
+   "VoodooI2C"
+  ],
+  "owner": "VoodooI2C",
+  "repo": "VoodooI2C",
+  "downloadUrl": "",
+  "downloadFilename": ""
+ },
+ {
+  "name": "VoodooI2CHID",
+  "description": "A satellite kext for HID I2C or ELAN1200+ input devices",
+  "category": "Input",
+  "required": false,
+  "requires": [
+   "VoodooI2C"
+  ],
+  "owner": "VoodooI2C",
+  "repo": "VoodooI2C",
+  "downloadUrl": "",
+  "downloadFilename": ""
+ },
+ {
+  "name": "VoodooI2CSynaptics",
+  "description": "A satellite kext for Synaptics I2C touchpads",
+  "category": "Input",
+  "required": false,
+  "requires": [
+   "VoodooI2C"
+  ],
+  "owner": "VoodooI2C",
+  "repo": "VoodooI2C",
+  "downloadUrl": "",
+  "downloadFilename": ""
+ },
+ {
+  "name": "AsusSMC",
+  "description": "Supports ALS, keyboard backlight, and Fn keys on ASUS laptops",
+  "category": "Brand Specific",
+  "required": false,
+  "requires": [
+   "Lilu"
+  ],
+  "owner": "hieplpvip",
+  "repo": "AsusSMC",
+  "downloadUrl": "",
+  "downloadFilename": ""
+ },
+ {
+  "name": "BigSurface",
+  "description": "A fully intergrated kext for all Surface related hardwares",
+  "category": "Brand Specific",
+  "required": false,
+  "requires": [
+   "Lilu"
+  ],
+  "owner": "Xiashangning",
+  "repo": "BigSurface",
+  "downloadUrl": "",
+  "downloadFilename": ""
+ },
+ {
+  "name": "YogaSMC",
+  "description": "Enables support for syncing SMC keys, controlling sensors and managing vendor-specific features",
+  "category": "Brand Specific",
+  "required": false,
+  "requires": [
+   "Lilu",
+   "VirtualSMC"
+  ],
+  "owner": "zhen-zen",
+  "repo": "YogaSMC",
+  "downloadUrl": "",
+  "downloadFilename": ""
+ },
+ {
+  "name": "CtlnaAHCIPort",
+  "description": "Improves support for certain SATA controllers",
+  "category": "Storage",
+  "required": false,
+  "requires": [],
+  "owner": "",
+  "repo": "",
+  "downloadUrl": "https://raw.githubusercontent.com/lzhoang2801/lzhoang2801.github.io/refs/heads/main/public/extra-files/CtlnaAHCIPort-v3.4.1.zip",
+  "downloadFilename": ""
+ },
+ {
+  "name": "SATA-unsupported",
+  "description": "Improves support for certain SATA controllers",
+  "category": "Storage",
+  "required": false,
+  "requires": [],
+  "owner": "",
+  "repo": "",
+  "downloadUrl": "https://raw.githubusercontent.com/lzhoang2801/lzhoang2801.github.io/refs/heads/main/public/extra-files/SATA-unsupported-v0.9.2.zip",
+  "downloadFilename": ""
+ },
+ {
+  "name": "NVMeFix",
+  "description": "Addresses compatibility and performance issues with NVMe SSDs",
+  "category": "Storage",
+  "required": false,
+  "requires": [
+   "Lilu"
+  ],
+  "owner": "acidanthera",
+  "repo": "NVMeFix",
+  "downloadUrl": "",
+  "downloadFilename": ""
+ },
+ {
+  "name": "PC711Probe",
+  "description": "A probe kext for SK Hynix PC711 NVMe SSDs",
+  "category": "Storage",
+  "required": false,
+  "requires": [
+   "Lilu"
+  ],
+  "owner": "hrx114514x",
+  "repo": "PC711Probe",
+  "downloadUrl": "",
+  "downloadFilename": ""
+ },
+ {
+  "name": "PC711ProbeForce",
+  "description": "Applies the MSI-X compatibility path to all NVMe controllers",
+  "category": "Storage",
+  "required": false,
+  "requires": [
+   "Lilu"
+  ],
+  "owner": "hrx114514x",
+  "repo": "PC711Probe",
+  "downloadUrl": "",
+  "downloadFilename": ""
+ },
+ {
+  "name": "RealtekCardReader",
+  "description": "Realtek PCIe/USB-based SD card reader driver",
+  "category": "Card Reader",
+  "required": false,
+  "requires": [],
+  "owner": "Baio1977",
+  "repo": "RealtekCardReader",
+  "downloadUrl": "",
+  "downloadFilename": ""
+ },
+ {
+  "name": "RealtekCardReaderFriend",
+  "description": "Makes System Information recognize your Realtek card reader",
+  "category": "Card Reader",
+  "required": false,
+  "requires": [
+   "Lilu",
+   "RealtekCardReader"
+  ],
+  "owner": "Baio1977",
+  "repo": "RealtekCardReaderFriend",
+  "downloadUrl": "",
+  "downloadFilename": ""
+ },
+ {
+  "name": "Sinetek-rtsx",
+  "description": "Realtek PCIe-based SD card reader driver",
+  "category": "Card Reader",
+  "required": false,
+  "requires": [],
+  "owner": "cholonam",
+  "repo": "Sinetek-rtsx",
+  "downloadUrl": "",
+  "downloadFilename": ""
+ },
+ {
+  "name": "AmdTscSync",
+  "description": "A modified version of VoodooTSCSync for AMD CPUs",
+  "category": "TSC Synchronization",
+  "required": false,
+  "requires": [],
+  "owner": "naveenkrdy",
+  "repo": "AmdTscSync",
+  "downloadUrl": "",
+  "downloadFilename": ""
+ },
+ {
+  "name": "VoodooTSCSync",
+  "description": "A kernel extension which will synchronize the TSC on Intel CPUs",
+  "category": "TSC Synchronization",
+  "required": false,
+  "requires": [],
+  "owner": "RehabMan",
+  "repo": "VoodooTSCSync",
+  "downloadUrl": "https://github.com/lzhoang2801/lzhoang2801.github.io/raw/refs/heads/main/public/extra-files/VoodooTSCSync-v1.1.zip",
+  "downloadFilename": ""
+ },
+ {
+  "name": "CpuTscSync",
+  "description": "Lilu plugin for TSC sync and disabling xcpm_urgency on Intel CPUs",
+  "category": "TSC Synchronization",
+  "required": false,
+  "requires": [
+   "Lilu"
+  ],
+  "owner": "acidanthera",
+  "repo": "CpuTscSync",
+  "downloadUrl": "",
+  "downloadFilename": ""
+ },
+ {
+  "name": "ForgedInvariant",
+  "description": "The plug & play kext for syncing the TSC on AMD & Intel",
+  "category": "TSC Synchronization",
+  "required": false,
+  "requires": [
+   "Lilu"
+  ],
+  "owner": "ChefKissInc",
+  "repo": "ForgedInvariant",
+  "downloadUrl": "",
+  "downloadFilename": ""
+ },
+ {
+  "name": "AMFIPass",
+  "description": "A replacement for amfi=0x80 boot argument",
+  "category": "Extras",
+  "required": false,
+  "requires": [
+   "Lilu"
+  ],
+  "owner": "",
+  "repo": "",
+  "downloadUrl": "https://github.com/dortania/OpenCore-Legacy-Patcher/raw/main/payloads/Kexts/Acidanthera/AMFIPass-v1.4.1-RELEASE.zip",
+  "downloadFilename": ""
+ },
+ {
+  "name": "ASPP-Override",
+  "description": "Re-enable CPU power management for Intel Sandy Bridge CPUs",
+  "category": "Extras",
+  "required": false,
+  "requires": [],
+  "owner": "",
+  "repo": "",
+  "downloadUrl": "https://github.com/dortania/OpenCore-Legacy-Patcher/raw/refs/heads/main/payloads/Kexts/Misc/ASPP-Override-v1.0.1.zip",
+  "downloadFilename": ""
+ },
+ {
+  "name": "AppleIntelCPUPowerManagement",
+  "description": "Re-enable CPU power management on legacy Intel CPUs",
+  "category": "Extras",
+  "required": false,
+  "requires": [],
+  "owner": "",
+  "repo": "",
+  "downloadUrl": "https://github.com/dortania/OpenCore-Legacy-Patcher/raw/refs/heads/main/payloads/Kexts/Misc/AppleIntelCPUPowerManagement-v1.0.0.zip",
+  "downloadFilename": ""
+ },
+ {
+  "name": "AppleIntelCPUPowerManagementClient",
+  "description": "Re-enable CPU power management on legacy Intel CPUs",
+  "category": "Extras",
+  "required": false,
+  "requires": [],
+  "owner": "",
+  "repo": "",
+  "downloadUrl": "https://github.com/dortania/OpenCore-Legacy-Patcher/raw/refs/heads/main/payloads/Kexts/Misc/AppleIntelCPUPowerManagementClient-v1.0.0.zip",
+  "downloadFilename": ""
+ },
+ {
+  "name": "AppleMCEReporterDisabler",
+  "description": "Disables AppleMCEReporter.kext to prevent kernel panics",
+  "category": "Extras",
+  "required": false,
+  "requires": [],
+  "owner": "",
+  "repo": "",
+  "downloadUrl": "https://github.com/acidanthera/bugtracker/files/3703498/AppleMCEReporterDisabler.kext.zip",
+  "downloadFilename": ""
+ },
+ {
+  "name": "BrightnessKeys",
+  "description": "Handler for brightness keys without DSDT patches",
+  "category": "Extras",
+  "required": false,
+  "requires": [
+   "Lilu"
+  ],
+  "owner": "acidanthera",
+  "repo": "BrightnessKeys",
+  "downloadUrl": "",
+  "downloadFilename": ""
+ },
+ {
+  "name": "CPUFriend",
+  "description": "Dynamic power management data injection (requires CPUFriendDataProvider)",
+  "category": "Extras",
+  "required": false,
+  "requires": [
+   "Lilu"
+  ],
+  "owner": "acidanthera",
+  "repo": "CPUFriend",
+  "downloadUrl": "",
+  "downloadFilename": ""
+ },
+ {
+  "name": "CpuTopologyRebuild",
+  "description": "Optimizes the core configuration of Intel Alder Lake CPUs+",
+  "category": "Extras",
+  "required": false,
+  "requires": [
+   "Lilu"
+  ],
+  "owner": "b00t0x",
+  "repo": "CpuTopologyRebuild",
+  "downloadUrl": "",
+  "downloadFilename": ""
+ },
+ {
+  "name": "CryptexFixup",
+  "description": "Various patches to install Rosetta cryptex",
+  "category": "Extras",
+  "required": false,
+  "requires": [
+   "Lilu"
+  ],
+  "owner": "acidanthera",
+  "repo": "CryptexFixup",
+  "downloadUrl": "",
+  "downloadFilename": ""
+ },
+ {
+  "name": "ECEnabler",
+  "description": "Allows reading Embedded Controller fields over 1 byte long",
+  "category": "Extras",
+  "required": false,
+  "requires": [
+   "Lilu"
+  ],
+  "owner": "1Revenger1",
+  "repo": "ECEnabler",
+  "downloadUrl": "",
+  "downloadFilename": ""
+ },
+ {
+  "name": "FeatureUnlock",
+  "description": "Enable additional features on unsupported hardware",
+  "category": "Extras",
+  "required": false,
+  "requires": [
+   "Lilu"
+  ],
+  "owner": "acidanthera",
+  "repo": "FeatureUnlock",
+  "downloadUrl": "",
+  "downloadFilename": ""
+ },
+ {
+  "name": "HibernationFixup",
+  "description": "Fixes hibernation compatibility issues",
+  "category": "Extras",
+  "required": false,
+  "requires": [
+   "Lilu"
+  ],
+  "owner": "acidanthera",
+  "repo": "HibernationFixup",
+  "downloadUrl": "",
+  "downloadFilename": ""
+ },
+ {
+  "name": "NoTouchID",
+  "description": "Avoid lag in authentication dialogs for board IDs with Touch ID sensors",
+  "category": "Extras",
+  "required": false,
+  "requires": [
+   "Lilu"
+  ],
+  "owner": "al3xtjames",
+  "repo": "NoTouchID",
+  "downloadUrl": "",
+  "downloadFilename": ""
+ },
+ {
+  "name": "RestrictEvents",
+  "description": "Blocking unwanted processes and unlocking features",
+  "category": "Extras",
+  "required": false,
+  "requires": [
+   "Lilu"
+  ],
+  "owner": "acidanthera",
+  "repo": "RestrictEvents",
+  "downloadUrl": "",
+  "downloadFilename": ""
+ },
+ {
+  "name": "RTCMemoryFixup",
+  "description": "Emulate some offsets in your CMOS (RTC) memory",
+  "category": "Extras",
+  "required": false,
+  "requires": [
+   "Lilu"
+  ],
+  "owner": "acidanthera",
+  "repo": "RTCMemoryFixup",
+  "downloadUrl": "",
+  "downloadFilename": ""
+ },
+ {
+  "name": "AMDRyzenCPUPowerManagement",
+  "description": "AMD Ryzen CPU power management / frequency scaling (turbo)",
+  "category": "Extras",
+  "required": false,
+  "requires": [
+   "Lilu"
+  ],
+  "owner": "",
+  "repo": "",
+  "downloadUrl": "https://github.com/trulyspinach/SMCAMDProcessor/releases/download/v1.6.2/AMDRyzenCPUPowerManagement.kext.zip",
+  "downloadFilename": ""
+ },
+ {
+  "name": "SMCAMDProcessor",
+  "description": "AMD Ryzen CPU sensors (temp/frequency/power)",
+  "category": "Extras",
+  "required": false,
+  "requires": [
+   "Lilu",
+   "VirtualSMC"
+  ],
+  "owner": "",
+  "repo": "",
+  "downloadUrl": "https://github.com/trulyspinach/SMCAMDProcessor/releases/download/v1.6.2/SMCAMDProcessor.kext.zip",
+  "downloadFilename": ""
+ }
+]

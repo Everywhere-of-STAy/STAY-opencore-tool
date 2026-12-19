@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>STAY-opencore tool · 界面预览</title>
+<style>
+:root{--accent:#2563EB;--accent-hover:#1D4ED8;--bg:#F3F3F3;--card:#FFFFFF;--card-2:#FBFCFE;--text:#1B1B1B;--text2:#616161;--border:#E5E5E5;--sidebar:#F9FAFC;--titlebar:#F3F3F3;--shadow:0 1px 3px rgba(0,0,0,.08),0 8px 28px rgba(0,0,0,.06)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Segoe UI Variable","Segoe UI",system-ui,-apple-system,sans-serif;background:linear-gradient(135deg,#e8eef7,#f5f0fb);color:var(--text);display:flex;align-items:center;justify-content:center;min-height:100vh;padding:24px;font-size:14px}
+.app{width:1280px;max-width:100%;height:800px;max-height:92vh;background:var(--bg);border-radius:12px;overflow:hidden;box-shadow:var(--shadow);display:flex;flex-direction:column;border:1px solid rgba(0,0,0,.06)}
+.titlebar{height:46px;background:var(--titlebar);display:flex;align-items:center;padding:0 16px;gap:12px;flex-shrink:0;border-bottom:1px solid transparent;position:relative}
+.titlebar .logo{width:20px;height:20px;border-radius:5px;background:var(--accent);display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:700}
+.titlebar .ttl{font-size:13px;font-weight:600}
+.titlebar .sub{font-size:12px;color:var(--text2)}
+.titlebar .spacer{flex:1}
+.theme-btn{border:1px solid var(--border);background:var(--card);border-radius:6px;padding:5px 10px;font-size:12px;cursor:pointer;color:var(--text)}
+.body{flex:1;display:flex;min-height:0}
+.nav{width:250px;background:var(--sidebar);border-right:1px solid var(--border);padding:12px 10px;overflow-y:auto;flex-shrink:0}
+.nav-item{display:flex;align-items:center;gap:12px;padding:9px 12px;border-radius:7px;cursor:pointer;font-size:13.5px;color:var(--text);margin-bottom:2px;user-select:none}
+.nav-item:hover{background:rgba(0,0,0,.04)}
+.nav-item.active{background:var(--accent);color:#fff}
+.nav-item .ic{width:18px;text-align:center;font-size:15px;opacity:.9}
+.nav-head{font-size:11px;color:var(--text2);text-transform:uppercase;letter-spacing:.5px;padding:14px 12px 6px;font-weight:600}
+.nav-sep{height:1px;background:var(--border);margin:10px 12px}
+.main{flex:1;display:flex;flex-direction:column;min-width:0;background:var(--bg)}
+.cmbar{height:50px;background:var(--card);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 22px;gap:6px;flex-shrink:0}
+.cmbar button{display:flex;align-items:center;gap:7px;border:none;background:transparent;border-radius:6px;padding:7px 11px;font-size:13px;cursor:pointer;color:var(--text)}
+.cmbar button:hover{background:var(--bg)}
+.cmbar button.primary{background:var(--accent);color:#fff}
+.cmbar button.primary:hover{background:var(--accent-hover)}
+.cmbar .divider{width:1px;height:20px;background:var(--border);margin:0 6px}
+.cmbar .spacer{flex:1}
+.status{font-size:12px;color:var(--text2)}
+.page{flex:1;overflow-y:auto;padding:28px 32px;display:none}
+.page.active{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+h1{font-size:26px;font-weight:600;margin-bottom:6px}
+.lead{font-size:13px;color:var(--text2);margin-bottom:22px;line-height:1.6}
+.card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:20px;margin-bottom:18px}
+.card h2{font-size:15px;font-weight:600;margin-bottom:14px}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.btn{border:1px solid var(--border);background:var(--card);border-radius:7px;padding:8px 14px;font-size:13px;cursor:pointer;color:var(--text)}
+.btn:hover{background:var(--bg)}
+.btn.pri{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn.pri:hover{background:var(--accent-hover)}
+.tag{display:inline-block;padding:3px 9px;border-radius:5px;font-size:11px;font-weight:500}
+.tag.blue{background:#E8F0FE;color:#1D4ED8}
+.tag.green{background:#E7F6EC;color:#1E7A3C}
+.tag.amber{background:#FEF3E2;color:#9A6700}
+.tag.red{background:#FDECEC;color:#B42318}
+.tag.gray{background:#F0F0F0;color:#616161}
+.metric{background:var(--card-2);border:1px solid var(--border);border-radius:8px;padding:16px}
+.metric .lbl{font-size:12px;color:var(--text2);margin-bottom:8px}
+.metric .num{font-size:28px;font-weight:600;color:var(--accent)}
+.metric .num.sm{font-size:20px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--border)}
+th{font-size:12px;color:var(--text2);font-weight:600;background:var(--card-2)}
+tr:hover td{background:var(--card-2)}
+input,select{border:1px solid var(--border);border-radius:7px;padding:8px 11px;font-size:13px;background:var(--card);color:var(--text);font-family:inherit}
+input:focus,select:focus{outline:2px solid var(--accent);outline-offset:-1px;border-color:transparent}
+.search{flex:1;min-width:200px}
+.list-row{display:flex;align-items:center;gap:12px;padding:11px 12px;border-bottom:1px solid var(--border)}
+.list-row:last-child{border-bottom:none}
+.list-row .grow{flex:1;min-width:0}
+.list-row .name{font-weight:500;font-size:13.5px}
+.list-row .desc{font-size:12px;color:var(--text2);margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar{height:6px;background:var(--border);border-radius:3px;overflow:hidden;margin-top:6px;width:100%}
+.bar>i{display:block;height:100%;background:var(--accent);border-radius:3px}
+.tree{font-family:ui-monospace,Consolas,monospace;font-size:12.5px;line-height:1.9}
+.tree .k{color:var(--accent)}
+.tree .v{color:var(--text2)}
+.indent{padding-left:18px;border-left:1px solid var(--border);margin-left:6px}
+.code{font-family:ui-monospace,Consolas,monospace;background:var(--card-2);border:1px solid var(--border);border-radius:7px;padding:12px;font-size:12.5px;color:var(--text2)}
+.pill-nav{display:flex;gap:6px;margin-bottom:18px;flex-wrap:wrap}
+.pill-nav button{border:1px solid var(--border);background:var(--card);border-radius:20px;padding:6px 14px;font-size:12px;cursor:pointer;color:var(--text2)}
+.pill-nav button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.info{background:#E8F0FE;border:1px solid #C7DBFD;border-radius:8px;padding:12px 14px;font-size:12.5px;color:#1E40AF;line-height:1.6}
+.chk{width:16px;height:16px;accent-color:var(--accent)}
+.badge-num{background:var(--accent);color:#fff;border-radius:10px;padding:1px 7px;font-size:11px;margin-left:auto}
+body.dark{--bg:#202020;--card:#2B2B2B;--card-2:#333333;--text:#F3F3F3;--text2:#9A9A9A;--border:#414141;--sidebar:#252525;--titlebar:#202020;--accent:#5B8CFF}
+body.dark .nav-item.active{color:#fff}
+body.dark .tag.blue{background:#1E3A6E;color:#93C5FD}
+body.dark .tag.green{background:#1E3A2B;color:#86EFAC}
+body.dark .tag.amber{background:#3A2E1E;color:#FCD34D}
+body.dark .tag.red{background:#3A1E1E;color:#FCA5A5}
+body.dark .tag.gray{background:#3A3A3A;color:#BDBDBD}
+body.dark .info{background:#1E3A6E;border-color:#2E4A80;color:#BFDBFE}
+body.dark .metric{background:#2B2B2B}
+body.dark input,body.dark select{background:#333}
+body.dark .btn:hover{background:#333}
+body.dark .cmbar button:hover{background:#333}
+body.dark .code{background:#2B2B2B}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="titlebar">
+    <div class="logo">S</div>
+    <div class="ttl">STAY-opencore tool</div>
+    <div class="sub">WinUI 3 · 重构版</div>
+    <div class="spacer"></div>
+    <button class="theme-btn" onclick="toggleTheme()">◐ 主题</button>
+  </div>
+  <div class="body">
+    <div class="nav" id="nav">
+      <div class="nav-item active" data-page="home"><span class="ic">⌂</span>概览</div>
+      <div class="nav-head">配置分区</div>
+      <div class="nav-item" data-page="acpi"><span class="ic">▤</span>ACPI</div>
+      <div class="nav-item" data-page="booter"><span class="ic">▷</span>Booter</div>
+      <div class="nav-item" data-page="kernel"><span class="ic">⚙</span>Kernel</div>
+      <div class="nav-item" data-page="misc"><span class="ic">◈</span>Misc</div>
+      <div class="nav-item" data-page="nvram"><span class="ic">▣</span>NVRAM</div>
+      <div class="nav-item" data-page="platform"><span class="ic">▥</span>PlatformInfo</div>
+      <div class="nav-item" data-page="uefi"><span class="ic">◧</span>UEFI</div>
+      <div class="nav-head">工具</div>
+      <div class="nav-item" data-page="validate"><span class="ic">✓</span>OC 校验</div>
+      <div class="nav-item" data-page="database"><span class="ic">▦</span>配置数据库</div>
+      <div class="nav-item" data-page="preset"><span class="ic">☰</span>预设方案</div>
+      <div class="nav-item" data-page="sync"><span class="ic">⇩</span>同步更新</div>
+      <div class="nav-item" data-page="kext"><span class="ic">⊕</span>下载 Kext <span class="badge-num">96</span></div>
+      <div class="nav-item" data-page="toolbox"><span class="ic">✎</span>工具箱</div>
+      <div class="nav-sep"></div>
+      <div class="nav-item" data-page="esp"><span class="ic">◉</span>挂载 ESP</div>
+      <div class="nav-item" data-page="settings"><span class="ic">⚙</span>设置</div>
+      <div class="nav-item" data-page="about"><span class="ic">ⓘ</span>关于</div>
+    </div>
+    <div class="main">
+      <div class="cmbar">
+        <button class="primary"><span>📂</span>打开</button>
+        <button><span>💾</span>保存</button>
+        <button><span>⎘</span>另存为</button>
+        <div class="divider"></div>
+        <button><span>✓</span>校验</button>
+        <button><span>⇩</span>下载 Kext</button>
+        <div class="spacer"></div>
+        <div class="status">● 已就绪 · 未加载配置</div>
+      </div>
+
+      <div class="page active" id="home">
+        <h1>概览</h1>
+        <p class="lead">欢迎使用 STAY-opencore tool 重构版。STAY 系列 · 从 Qt/C++ 迁移而来，采用 Fluent Design 与 MVVM 架构，数据驱动、自适应 OpenCore 新键。</p>
+        <div class="grid g4" style="margin-bottom:18px">
+          <div class="metric"><div class="lbl">配置分区</div><div class="num">8</div></div>
+          <div class="metric"><div class="lbl">内置基础配置</div><div class="num">43</div></div>
+          <div class="metric"><div class="lbl">Kext 仓库</div><div class="num">96</div></div>
+          <div class="metric"><div class="lbl">启动主题</div><div class="num">122</div></div>
+        </div>
+        <div class="grid g2">
+          <div class="card"><h2>快速开始</h2>
+            <div class="row" style="margin-bottom:12px"><button class="btn pri">打开 config.plist</button><button class="btn">加载示例配置</button></div>
+            <div class="info">提示：先「挂载 ESP」定位 EFI 分区，再打开其中的 EFI/OC/config.plist，即可编辑与校验。</div>
+          </div>
+          <div class="card"><h2>功能地图</h2>
+            <div class="grid g2" style="gap:8px">
+              <div class="tag blue">plist 可视化编辑器</div><div class="tag green">ESP 挂载重写</div>
+              <div class="tag amber">OC 配置校验</div><div class="tag blue">在线下载 Kext</div>
+              <div class="tag green">一键生成 EFI</div><div class="tag amber">同步更新</div>
+              <div class="tag gray">预设 Quirks</div><div class="tag gray">身份生成器</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="page" id="sectionDemo">
+        <h1>配置分区编辑器</h1>
+        <p class="lead">左侧 TreeView 展示 plist 树，右侧属性面板随节点类型自适应。以 Kernel 分区为例。</p>
+        <div class="card">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+            <div>
+              <h2>结构树</h2>
+              <div class="tree">
+                <div><span class="k">Kernel</span> <span class="v">{ 6 项 }</span></div>
+                <div class="indent">
+                  <div><span class="k">Add</span> <span class="v">[ 3 项 ]</span></div>
+                  <div class="indent">
+                    <div><span class="k">0</span> <span class="v">{ Lilu }</span></div>
+                    <div><span class="k">1</span> <span class="v">{ WhateverGreen }</span></div>
+                    <div><span class="k">2</span> <span class="v">{ AppleALC }</span></div>
+                  </div>
+                  <div><span class="k">Block</span> <span class="v">[ 0 项 ]</span></div>
+                  <div><span class="k">Patch</span> <span class="v">[ 1 项 ]</span></div>
+                  <div><span class="k">Quirks</span> <span class="v">{ 20 项 }</span></div>
+                  <div><span class="k">Scheme</span> <span class="v">{ ... }</span></div>
+                </div>
+              </div>
+            </div>
+            <div>
+              <h2>属性 · Lilu.kext</h2>
+              <div style="display:grid;gap:10px">
+                <label>BundlePath<br><input value="Lilu.kext" style="width:100%;margin-top:4px"></label>
+                <label>ExecutablePath<br><input value="MacOS/Lilu" style="width:100%;margin-top:4px"></label>
+                <label style="display:flex;align-items:center;gap:8px"><input type="checkbox" class="chk" checked> Enabled</label>
+                <label>MinKernel<br><input value="" placeholder="任意" style="width:100%;margin-top:4px"></label>
+                <label>PlistPath<br><input value="Contents/Info.plist" style="width:100%;margin-top:4px"></label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="page" id="validate">
+        <h1>OC 配置校验</h1>
+        <p class="lead">内建启发式校验，分析 config.plist 的常见冲突与错误配置，并支持调用外部 ocvalidate。</p>
+        <div class="row" style="margin-bottom:18px"><button class="btn pri">开始校验</button><button class="btn">获取 ocvalidate</button><span class="status">校验完成：1 错误 · 2 警告 · 4 条结果</span></div>
+        <div class="card" style="padding:0">
+          <div class="list-row"><span class="tag red">错误</span><div class="grow"><div class="name">Kext 重复添加：Lilu.kext</div><div class="desc">Kernel.Add</div></div></div>
+          <div class="list-row"><span class="tag amber">警告</span><div class="grow"><div class="name">检测到 3 个依赖 Lilu 的 Kext，但 Kernel.Add 中未启用 Lilu.kext</div><div class="desc">Kernel.Add</div></div></div>
+          <div class="list-row"><span class="tag amber">警告</span><div class="grow"><div class="name">DisplayLevel=4：调试输出级别较高，正式使用建议设为 1 或更低</div><div class="desc">Misc.Debug</div></div></div>
+          <div class="list-row"><span class="tag blue">提示</span><div class="grow"><div class="name">MLB 为空，可能导致 iMessage/FaceTime 等服务不可用</div><div class="desc">PlatformInfo.Generic</div></div></div>
+        </div>
+      </div>
+
+      <div class="page" id="database">
+        <h1>配置数据库</h1>
+        <p class="lead">内置 43 份 Intel / AMD 基础配置，源自 Dortania OpenCore 安装指南。可搜索、加载、据此生成 EFI。</p>
+        <div class="row" style="margin-bottom:16px"><input class="search" placeholder="搜索 CPU / 机型…" value="Coffee Lake"><button class="btn">加载配置</button><button class="btn pri">生成 EFI</button><button class="btn">备份 EFI</button><button class="btn">打开目录</button></div>
+        <div class="card" style="padding:0">
+          <table><thead><tr><th>平台</th><th>配置</th><th>厂商</th></tr></thead><tbody>
+            <tr><td><span class="tag blue">桌面</span></td><td>Desktop_08th-9thGen_Coffee_Lake_iMac19,1</td><td>Intel</td></tr>
+            <tr><td><span class="tag blue">桌面</span></td><td>Desktop_08th-9thGen_Coffee_Lake_iMac18,3</td><td>Intel</td></tr>
+            <tr><td><span class="tag blue">桌面</span></td><td>Desktop_08th-9thGen_Coffee_Lake_iMac18,1</td><td>Intel</td></tr>
+            <tr><td><span class="tag green">笔记本</span></td><td>Laptop_08th-9thGen_Coffee_Lake_MacBookPro15,2</td><td>Intel</td></tr>
+          </tbody></table>
+        </div>
+      </div>
+
+      <div class="page" id="preset">
+        <h1>预设方案</h1>
+        <p class="lead">一键应用 Intel / AMD 推荐 Quirks 与常见配置预设，源自 Dortania 指南与家族项目实践。</p>
+        <div class="row" style="margin-bottom:16px"><button class="btn pri">应用预设</button><span class="status">选择预设并应用，可一键配置推荐的 Quirks</span></div>
+        <div class="card" style="padding:0">
+          <div class="list-row"><span class="tag blue">Intel</span><div class="grow"><div class="name">Intel 桌面平台推荐 Quirks</div><div class="desc">DisableIoMapper · DevirtualiseMmio · RebuildAppleMemoryMap · SyncRuntimePermissions</div></div></div>
+          <div class="list-row"><span class="tag blue">Intel</span><div class="grow"><div class="name">Intel 笔记本推荐 Quirks</div><div class="desc">含电池与触控板相关补丁建议</div></div></div>
+          <div class="list-row"><span class="tag amber">AMD</span><div class="grow"><div class="name">AMD Ryzen 推荐 Quirks</div><div class="desc">ProvideCustomSlide · RebuildAppleMemoryMap · DevirtualiseMmio</div></div></div>
+          <div class="list-row"><span class="tag gray">通用</span><div class="grow"><div class="name">HDA 音频 PCI 路由预设</div><div class="desc">PciRoot(0x0)/Pci(0x1b,0x0)</div></div></div>
+        </div>
+      </div>
+
+      <div class="page" id="sync">
+        <h1>同步更新</h1>
+        <p class="lead">检查 OpenCore / Kext 最新版本。国内优化：内置加速镜像，中文环境自动优先。</p>
+        <div class="card">
+          <div class="row"><label style="width:70px">镜像源</label><select style="flex:1"><option>gh.flyinbug.top（国内推荐）</option><option>gh.llkk.cc</option><option>github.moeyy.xyz</option><option>github.com（官方）</option></select><button class="btn pri">检查更新</button></div>
+          <div class="row" style="margin-top:12px"><label style="width:70px">Token</label><input class="search" placeholder="GitHub Personal Access Token（可选，配额 5000 次/小时）"><button class="btn">应用</button></div>
+        </div>
+        <div class="card" style="padding:0">
+          <div class="list-row"><div class="grow"><div class="name">Lilu-1.7.2-RELEASE.zip</div><div class="desc">最新 1.7.2 · 8.4 MB</div></div><button class="btn">下载</button></div>
+          <div class="list-row"><div class="grow"><div class="name">WhateverGreen-1.7.1-RELEASE.zip</div><div class="desc">最新 1.7.1 · 1.2 MB</div></div><button class="btn">下载</button></div>
+          <div class="list-row"><div class="grow"><div class="name">AppleALC-1.9.8-RELEASE.zip</div><div class="desc">最新 1.9.8 · 3.1 MB</div></div><button class="btn">下载</button></div>
+        </div>
+      </div>
+
+      <div class="page" id="kext">
+        <h1>在线下载 Kext 并注入 EFI</h1>
+        <p class="lead">从 GitHub 官方仓库下载最新 Kext，自动解压注入 EFI/OC/Kexts 并更新 config.plist 的 Kernel.Add。数据取自家族项目的 96 项目录。</p>
+        <div class="card">
+          <div class="row"><label style="width:70px">EFI 目录</label><input class="search" value="S:\EFI" placeholder="先挂载 ESP"><button class="btn">浏览…</button></div>
+          <div class="row" style="margin-top:12px"><label style="width:70px">镜像源</label><select style="flex:1"><option>gh.flyinbug.top（国内推荐）</option><option>github.com（官方）</option></select><button class="btn">刷新版本</button></div>
+        </div>
+        <div class="card" style="padding:0">
+          <div class="list-row"><input type="checkbox" class="chk" checked><div class="grow"><div class="name">Lilu <span class="tag green">基础·必装</span></div><div class="desc">补丁引擎，绝大多数 Kext 的前置依赖 · 最新 1.7.2</div></div></div>
+          <div class="list-row"><input type="checkbox" class="chk" checked><div class="grow"><div class="name">WhateverGreen <span class="tag blue">显卡</span> <span class="tag amber">依赖 Lilu</span></div><div class="desc">显卡补丁（亮度/休眠/驱动）· 最新 1.7.1</div></div></div>
+          <div class="list-row"><input type="checkbox" class="chk" checked><div class="grow"><div class="name">AppleALC <span class="tag blue">音频</span> <span class="tag amber">依赖 Lilu</span></div><div class="desc">声卡驱动 · 最新 1.9.8</div></div></div>
+          <div class="list-row"><input type="checkbox" class="chk"><div class="grow"><div class="name">VirtualSMC <span class="tag blue">传感器</span></div><div class="desc">SMC 传感器模拟 · 含 6 个插件 · 最新 1.3.8</div></div></div>
+          <div class="list-row"><input type="checkbox" class="chk"><div class="grow"><div class="name">NootRX <span class="tag blue">显卡</span></div><div class="desc">AMD RDNA2 显卡驱动 · nightly</div></div></div>
+          <div class="list-row"><input type="checkbox" class="chk"><div class="grow"><div class="name">AirportItlwm <span class="tag blue">无线网卡</span></div><div class="desc">Intel 无线网卡驱动 · Sonoma 14.4 · v2.3.0</div></div></div>
+        </div>
+        <div class="row"><button class="btn pri">下载并注入所选 Kext</button><button class="btn">打开 Kexts 目录</button></div>
+      </div>
+
+      <div class="page" id="toolbox">
+        <h1>工具箱</h1>
+        <p class="lead">ASCII↔HEX 转换、位标志参数编辑、新增键字段、身份生成器与全局搜索。</p>
+        <div class="card"><h2>ASCII ↔ HEX 转换器</h2>
+          <div class="grid g2">
+            <div><div class="lbl" style="font-size:12px;color:var(--text2);margin-bottom:6px">ASCII 文本</div><input style="width:100%" value="OpenCore"><button class="btn" style="margin-top:8px">转 HEX →</button></div>
+            <div><div class="lbl" style="font-size:12px;color:var(--text2);margin-bottom:6px">HEX 结果</div><input style="width:100%" value="4F70656E436F7265" readonly></div>
+          </div>
+        </div>
+        <div class="card"><h2>位标志参数 · DisplayLevel</h2>
+          <div class="row" style="margin-bottom:12px"><select><option>DisplayLevel</option><option>ScanPolicy</option></select><input value="0x00000019"><button class="btn">读取</button><button class="btn pri">写入配置</button></div>
+          <div class="row">
+            <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" class="chk" checked>DEBUG_INIT</label>
+            <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" class="chk" checked>DEBUG_WARN</label>
+            <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" class="chk" checked>DEBUG_INFO</label>
+            <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" class="chk">DEBUG_VERBOSE</label>
+            <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" class="chk">DEBUG_ERROR</label>
+          </div>
+        </div>
+        <div class="card"><h2>身份信息生成器</h2>
+          <div class="grid g4" style="margin-bottom:12px">
+            <input placeholder="序列号 (SN)" value="C02XK1ABC1GH"><input placeholder="MLB" value="C02XK1ABC1GHJ"><input placeholder="SystemUUID" value="A1B2C3D4-E5F6-7890-ABCD-EF1234567890"><input placeholder="ROM" value="A1B2C3D4E5F6">
+          </div>
+          <div class="row"><button class="btn pri">生成序列号/UUID/ROM</button><button class="btn">写入 PlatformInfo</button><a style="font-size:12px;color:var(--accent)">Apple 保修查询 ↗</a></div>
+        </div>
+        <div class="card"><h2>全局搜索</h2>
+          <div class="row"><input class="search" placeholder="搜索键名 / 值 / 注释…" value="Lilu"><button class="btn pri">搜索</button><span class="status">找到 3 处匹配</span></div>
+          <div class="tree" style="margin-top:12px"><div><span class="tag gray">值</span> Kernel.Add.0.BundlePath = <span class="v">Lilu.kext</span></div><div><span class="tag gray">值</span> Kernel.Add.0.ExecutablePath = MacOS/<span class="k">Lilu</span></div></div>
+        </div>
+      </div>
+
+      <div class="page" id="esp">
+        <h1>挂载 ESP</h1>
+        <p class="lead">纯 C# 重写（原版依赖 FindESP.exe / diskutil）。WMI 枚举 EFI 系统分区，mountvol 分配盘符，无需外部工具。</p>
+        <div class="info" style="margin-bottom:16px">当前以管理员身份运行 · 检测到的 EFI 系统分区</div>
+        <div class="card" style="padding:0">
+          <div class="list-row"><input type="checkbox" class="chk" checked><div class="grow"><div class="name">S: · 200 MB · EFI</div><div class="desc">\\\\?\\Volume{7c4a...}\\ · 已挂载</div></div><span class="tag green">已挂载 S:</span></div>
+          <div class="list-row"><input type="checkbox" class="chk"><div class="grow"><div class="name">未挂载 · 300 MB</div><div class="desc">\\\\?\\Volume{e29b...}\\</div></div><button class="btn">挂载</button></div>
+        </div>
+        <div class="row"><input value="S" style="width:70px" placeholder="盘符"><button class="btn pri">挂载选中</button><button class="btn">卸载</button><button class="btn">打开 EFI 目录</button><button class="btn">打开 config.plist</button></div>
+      </div>
+
+      <div class="page" id="settings">
+        <h1>设置</h1>
+        <p class="lead">外观、网络下载、编辑器行为与校验器偏好，一次配置全局生效。</p>
+        <div class="card"><h2>外观主题</h2>
+          <div style="font-size:12px;color:var(--text2);margin-bottom:12px">14 套主题 · 点击即时切换</div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px" id="themeGrid"></div>
+        </div>
+        <div class="card"><h2>网络与下载</h2>
+          <div style="display:grid;gap:10px">
+            <div><div style="font-size:12px;color:var(--text2);margin-bottom:5px">GitHub 加速镜像</div><select style="width:100%"><option>gh.flyinbug.top（国内推荐）</option><option>gh.llkk.cc</option><option>github.com（官方）</option></select></div>
+            <div><div style="font-size:12px;color:var(--text2);margin-bottom:5px">GitHub Token</div><input style="width:100%" type="password" placeholder="留空则匿名访问（60 次/小时）"></div>
+            <div class="row"><input type="checkbox" class="chk"> 使用 HTTP 代理 <input value="127.0.0.1" style="width:130px"> : <input value="38457" style="width:80px"></div>
+            <div><div style="font-size:12px;color:var(--text2);margin-bottom:5px">Kext 仓库 URL 列表</div><textarea style="width:100%;height:80px;font-family:inherit;font-size:12px;border:1px solid var(--border);border-radius:7px;padding:8px">https://github.com/acidanthera/Lilu
+https://github.com/acidanthera/WhateverGreen
+https://github.com/acidanthera/AppleALC</textarea></div>
+          </div>
+        </div>
+        <div class="card"><h2>编辑器行为</h2>
+          <div class="row" style="margin-bottom:8px"><input type="checkbox" class="chk" checked> 保存时自动备份旧配置（oldConfig.plist）</div>
+          <div class="row" style="margin-bottom:8px"><input type="checkbox" class="chk" checked> 保存时自动校验配置结构</div>
+          <div class="row"><input type="checkbox" class="chk" checked> 显示字段说明提示</div>
+        </div>
+        <div class="card"><h2>OC 校验器</h2>
+          <div style="font-size:12px;color:var(--text2);margin-bottom:8px">可选：指定 ocvalidate.exe 路径以使用官方校验（留空则用内建启发式校验）</div>
+          <div class="row"><input class="search" placeholder="ocvalidate.exe 路径"><button class="btn">浏览…</button></div>
+        </div>
+        <div class="row"><button class="btn pri">保存所有设置</button></div>
+      </div>
+
+      <div class="page" id="about">
+        <h1>关于</h1>
+        <div class="card">
+          <h2>STAY-opencore tool</h2>
+          <p style="color:var(--text2);line-height:1.8">
+            从 ic005k/OCAuxiliaryTools（Qt/C++，约 3.7 万行）重构而来。<br>
+            技术栈：.NET 8 + Windows App SDK 1.6 + WinUI 3 + MVVM。<br>
+            核心引擎：plist 递归模型（支持全部 Apple plist 类型并保留注释）、8 大分区数据驱动编辑器、OC 启发式校验、ESP 挂载、在线 Kext 注入。<br>
+            家族项目：STAY-hackintosh（同系列，共享 96 项 Kext 目录与国内镜像实践）。
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+const navs=document.querySelectorAll('.nav-item');
+const pages=document.querySelectorAll('.page');
+const staticMap={acpi:'sectionDemo',booter:'sectionDemo',kernel:'sectionDemo',misc:'sectionDemo',nvram:'sectionDemo',platform:'sectionDemo',uefi:'sectionDemo'};
+navs.forEach(n=>n.addEventListener('click',()=>{
+  navs.forEach(x=>x.classList.remove('active'));n.classList.add('active');
+  const key=n.dataset.page;const target=staticMap[key]||key;
+  pages.forEach(p=>p.classList.remove('active'));
+  const el=document.getElementById(target)||document.getElementById('home');
+  el.classList.add('active');el.scrollTop=0;
+}));
+function toggleTheme(){document.body.classList.toggle('dark')}
+const themes=[
+  ['system','跟随系统','#2563EB',0],['light','浅色','#2563EB',0],['dark','深色','#5B8CFF',1],
+  ['mist','晨雾蓝','#2563EB',0],['sakura','樱色','#C2185B',0],['matcha','抹茶绿','#357A43',0],
+  ['cream','奶油黄','#B45309',0],['mint','薄荷青','#0F766E',0],['violet','紫罗兰','#6D28D9',0],
+  ['coral','珊瑚橙','#EA580C',0],['ocean','深海蓝','#3B82F6',1],['nebula','星云紫','#A78BFA',1],
+  ['forest','松林绿','#34D399',1],['graphite','石墨灰','#94A3B8',1]
+];
+let curTheme='system';
+function renderThemes(){
+  const g=document.getElementById('themeGrid');if(!g)return;
+  g.innerHTML=themes.map(([k,l,c,d])=>'<div class="theme-tile" data-key="'+k+'" style="border:2px solid '+(k===curTheme?c:'transparent')+';border-radius:8px;padding:8px;cursor:pointer;background:var(--card-2)"><div style="height:14px;border-radius:3px;background:'+c+';margin-bottom:6px"></div><div style="font-size:12px;font-weight:500">'+l+'</div></div>').join('');
+  g.querySelectorAll('.theme-tile').forEach(t=>t.onclick=()=>{curTheme=t.dataset.key;const th=themes.find(x=>x[0]===curTheme);document.body.classList.toggle('dark',!!th[3]);document.documentElement.style.setProperty('--accent',th[2]);renderThemes()});
+}
+renderThemes();
+</script>
+</body>
+</html>

@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page x:Class="OCAT.WinUI.Views.SnapshotPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:muxc="using:Microsoft.UI.Xaml.Controls"
+      xmlns:local="using:OCAT.WinUI.Services">
+
+    <Grid Padding="28,24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0">
+            <TextBlock Text="配置快照时间线" FontSize="24" FontWeight="SemiBold" />
+            <TextBlock Text="每次保存自动留档，改崩了可一键回滚，或载入历史版本进行对比"
+                       FontSize="13" TextWrapping="Wrap" Opacity="0.7" />
+        </StackPanel>
+
+        <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,20,0,16" Spacing="8">
+            <Button Content="刷新" Click="Refresh_Click" />
+            <Button Content="打开快照目录" Click="OpenFolder_Click" />
+            <Button x:Name="CompareBtn" Content="载入对比" Click="LoadForCompare_Click" IsEnabled="False" />
+            <Button x:Name="RestoreBtn" Content="回滚到此快照" Click="Restore_Click" Style="{StaticResource AccentButtonStyle}" IsEnabled="False" />
+            <Button x:Name="DeleteBtn" Content="删除" Click="Delete_Click" IsEnabled="False" />
+            <TextBlock Text="{Binding Status}" VerticalAlignment="Center" FontSize="13" Opacity="0.8" TextWrapping="Wrap" />
+        </StackPanel>
+
+        <Border Grid.Row="2" BorderThickness="1" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" CornerRadius="14">
+            <ListView ItemsSource="{Binding Snapshots}" SelectionMode="Single"
+                      SelectedItem="{Binding SelectedSnapshot, Mode=TwoWay}"
+                      SelectionChanged="Snapshots_SelectionChanged" Padding="8">
+                <ListView.ItemTemplate>
+                    <DataTemplate x:DataType="local:SnapshotInfo">
+                        <Grid ColumnDefinitions="Auto,*,Auto,Auto" Padding="10,8" ColumnSpacing="16">
+                            <FontIcon Grid.Column="0" Glyph="&#xE81C;" FontSize="18" VerticalAlignment="Center"
+                                      Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+                            <StackPanel Grid.Column="1">
+                                <TextBlock Text="{x:Bind FileName}" FontSize="14" FontWeight="SemiBold" />
+                                <TextBlock Text="{x:Bind CreatedText}" FontSize="11" Opacity="0.55" />
+                            </StackPanel>
+                            <TextBlock Grid.Column="2" Text="{x:Bind SizeText}" FontSize="12" Opacity="0.7"
+                                       VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="3" Text="快照" FontSize="11" VerticalAlignment="Center"
+                                       Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+                        </Grid>
+                    </DataTemplate>
+                </ListView.ItemTemplate>
+            </ListView>
+        </Border>
+    </Grid>
+</Page>

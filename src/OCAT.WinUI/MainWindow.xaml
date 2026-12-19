@@ -1,0 +1,245 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Window
+    x:Class="OCAT.WinUI.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Title="STAY-opencore tool">
+
+    <Grid x:Name="RootGrid">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="248" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- 背景装饰层：半透明主题底色 + 两团随主题变色的光晕（STAY 家族基因） -->
+        <Border Grid.RowSpan="2" Grid.ColumnSpan="2" IsHitTestVisible="False"
+                Background="{ThemeResource StayBackdropBrush}">
+            <Grid IsHitTestVisible="False">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="248" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Ellipse Grid.Row="0" Grid.Column="1" Width="620" Height="480"
+                         HorizontalAlignment="Right" VerticalAlignment="Top"
+                         Margin="0,-180,-80,0" Fill="{ThemeResource StayGlowTopBrush}" />
+                <Ellipse Grid.Row="1" Grid.Column="1" Width="520" Height="420"
+                         HorizontalAlignment="Left" VerticalAlignment="Bottom"
+                         Margin="120,0,0,-140" Fill="{ThemeResource StayGlowBottomBrush}" />
+            </Grid>
+        </Border>
+
+        <!-- 左侧导航：底色跟随主题，控件与文字保持原生 WinUI 3 -->
+        <Border x:Name="SidebarBorder" Grid.Column="0" Grid.Row="0"
+                Background="{ThemeResource StaySidebarBrush}"
+                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                BorderThickness="0,0,1,0">
+            <Grid Padding="16,20,16,16">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <StackPanel Grid.Row="0" Margin="0,0,0,18">
+                    <TextBlock Text="STAY-opencore tool" FontSize="20" FontWeight="SemiBold" />
+                    <TextBlock Text="OpenCore config.plist 编辑器" FontSize="12"
+                               Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                </StackPanel>
+
+                <ListView x:Name="NavList" Grid.Row="1" SelectionMode="Single"
+                          ItemContainerStyle="{StaticResource StayNavItemStyle}"
+                          SelectionChanged="NavList_SelectionChanged">
+                    <ListViewItem Tag="Home">
+                        <Grid ColumnSpacing="12">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="20" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                            <FontIcon Glyph="&#xE80F;" FontFamily="{StaticResource StayIconFontFamily}" FontSize="{StaticResource StayIconFontSize}" />
+                            <TextBlock Grid.Column="1" Text="概览" />
+                        </Grid>
+                    </ListViewItem>
+                    <ListViewItem Tag="ACPI">
+                        <Grid ColumnSpacing="12">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="20" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                            <FontIcon Glyph="&#xE770;" FontFamily="{StaticResource StayIconFontFamily}" FontSize="{StaticResource StayIconFontSize}" />
+                            <TextBlock Grid.Column="1" Text="ACPI" />
+                        </Grid>
+                    </ListViewItem>
+                    <ListViewItem Tag="Booter">
+                        <Grid ColumnSpacing="12">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="20" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                            <FontIcon Glyph="&#xE7E8;" FontFamily="{StaticResource StayIconFontFamily}" FontSize="{StaticResource StayIconFontSize}" />
+                            <TextBlock Grid.Column="1" Text="Booter" />
+                        </Grid>
+                    </ListViewItem>
+                    <ListViewItem Tag="Kernel">
+                        <Grid ColumnSpacing="12">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="20" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                            <FontIcon Glyph="&#xE8F1;" FontFamily="{StaticResource StayIconFontFamily}" FontSize="{StaticResource StayIconFontSize}" />
+                            <TextBlock Grid.Column="1" Text="Kernel" />
+                        </Grid>
+                    </ListViewItem>
+                    <ListViewItem Tag="Misc">
+                        <Grid ColumnSpacing="12">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="20" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                            <FontIcon Glyph="&#xE8FD;" FontFamily="{StaticResource StayIconFontFamily}" FontSize="{StaticResource StayIconFontSize}" />
+                            <TextBlock Grid.Column="1" Text="Misc" />
+                        </Grid>
+                    </ListViewItem>
+                    <ListViewItem Tag="NVRAM">
+                        <Grid ColumnSpacing="12">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="20" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                            <FontIcon Glyph="&#xE8CE;" FontFamily="{StaticResource StayIconFontFamily}" FontSize="{StaticResource StayIconFontSize}" />
+                            <TextBlock Grid.Column="1" Text="NVRAM" />
+                        </Grid>
+                    </ListViewItem>
+                    <ListViewItem Tag="PlatformInfo">
+                        <Grid ColumnSpacing="12">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="20" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                            <FontIcon Glyph="&#xE7F7;" FontFamily="{StaticResource StayIconFontFamily}" FontSize="{StaticResource StayIconFontSize}" />
+                            <TextBlock Grid.Column="1" Text="PlatformInfo" />
+                        </Grid>
+                    </ListViewItem>
+                    <ListViewItem Tag="UEFI">
+                        <Grid ColumnSpacing="12">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="20" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                            <FontIcon Glyph="&#xE7F4;" FontFamily="{StaticResource StayIconFontFamily}" FontSize="{StaticResource StayIconFontSize}" />
+                            <TextBlock Grid.Column="1" Text="UEFI" />
+                        </Grid>
+                    </ListViewItem>
+                    <ListViewItem Tag="Validate">
+                        <Grid ColumnSpacing="12">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="20" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                            <FontIcon Glyph="&#xE73E;" FontFamily="{StaticResource StayIconFontFamily}" FontSize="{StaticResource StayIconFontSize}" />
+                            <TextBlock Grid.Column="1" Text="OC 校验" />
+                        </Grid>
+                    </ListViewItem>
+                    <ListViewItem Tag="Snapshot">
+                        <Grid ColumnSpacing="12">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="20" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                            <FontIcon Glyph="&#xE81C;" FontFamily="{StaticResource StayIconFontFamily}" FontSize="{StaticResource StayIconFontSize}" />
+                            <TextBlock Grid.Column="1" Text="快照时间线" />
+                        </Grid>
+                    </ListViewItem>
+                    <ListViewItem Tag="Diff">
+                        <Grid ColumnSpacing="12">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="20" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                            <FontIcon Glyph="&#xE8A1;" FontFamily="{StaticResource StayIconFontFamily}" FontSize="{StaticResource StayIconFontSize}" />
+                            <TextBlock Grid.Column="1" Text="配置对比" />
+                        </Grid>
+                    </ListViewItem>
+                    <ListViewItem Tag="Database">
+                        <Grid ColumnSpacing="12">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="20" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                            <FontIcon Glyph="&#xE82D;" FontFamily="{StaticResource StayIconFontFamily}" FontSize="{StaticResource StayIconFontSize}" />
+                            <TextBlock Grid.Column="1" Text="配置数据库" />
+                        </Grid>
+                    </ListViewItem>
+                    <ListViewItem Tag="Preset">
+                        <Grid ColumnSpacing="12">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="20" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                            <FontIcon Glyph="&#xE7C1;" FontFamily="{StaticResource StayIconFontFamily}" FontSize="{StaticResource StayIconFontSize}" />
+                            <TextBlock Grid.Column="1" Text="预设方案" />
+                        </Grid>
+                    </ListViewItem>
+                    <ListViewItem Tag="Sync">
+                        <Grid ColumnSpacing="12">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="20" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                            <FontIcon Glyph="&#xE895;" FontFamily="{StaticResource StayIconFontFamily}" FontSize="{StaticResource StayIconFontSize}" />
+                            <TextBlock Grid.Column="1" Text="同步更新" />
+                        </Grid>
+                    </ListViewItem>
+                    <ListViewItem Tag="KextDownload">
+                        <Grid ColumnSpacing="12">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="20" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                            <FontIcon Glyph="&#xE896;" FontFamily="{StaticResource StayIconFontFamily}" FontSize="{StaticResource StayIconFontSize}" />
+                            <TextBlock Grid.Column="1" Text="下载 Kext" />
+                        </Grid>
+                    </ListViewItem>
+                    <ListViewItem Tag="Toolbox">
+                        <Grid ColumnSpacing="12">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="20" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                            <FontIcon Glyph="&#xE90F;" FontFamily="{StaticResource StayIconFontFamily}" FontSize="{StaticResource StayIconFontSize}" />
+                            <TextBlock Grid.Column="1" Text="工具箱" />
+                        </Grid>
+                    </ListViewItem>
+                    <ListViewItem Tag="EspMount">
+                        <Grid ColumnSpacing="12">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="20" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                            <FontIcon Glyph="&#xE838;" FontFamily="{StaticResource StayIconFontFamily}" FontSize="{StaticResource StayIconFontSize}" />
+                            <TextBlock Grid.Column="1" Text="挂载 ESP" />
+                        </Grid>
+                    </ListViewItem>
+                    <ListViewItem Tag="About">
+                        <Grid ColumnSpacing="12">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="20" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                            <FontIcon Glyph="&#xE946;" FontFamily="{StaticResource StayIconFontFamily}" FontSize="{StaticResource StayIconFontSize}" />
+                            <TextBlock Grid.Column="1" Text="关于" />
+                        </Grid>
+                    </ListViewItem>
+                    <ListViewItem Tag="Settings">
+                        <Grid ColumnSpacing="12">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="20" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                            <FontIcon Glyph="&#xE713;" FontFamily="{StaticResource StayIconFontFamily}" FontSize="{StaticResource StayIconFontSize}" />
+                            <TextBlock Grid.Column="1" Text="设置" />
+                        </Grid>
+                    </ListViewItem>
+                </ListView>
+
+                <Border Grid.Row="2" Style="{StaticResource CompactCardStyle}" Padding="12">
+                    <TextBlock x:Name="StatusText" Text="就绪" FontSize="12" TextWrapping="Wrap"
+                               Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                </Border>
+            </Grid>
+        </Border>
+
+        <!-- 右侧内容：命令栏 + 页面 Frame，限宽保持易读 -->
+        <Grid Grid.Column="1" Grid.Row="0" Padding="28,22,28,12">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+            <CommandBar Grid.Row="0" DefaultLabelPosition="Right" HorizontalAlignment="Left" Margin="0,0,0,8">
+                <AppBarButton Label="打开" Click="Open_Click">
+                    <AppBarButton.Icon><FontIcon Glyph="&#xE8E5;" /></AppBarButton.Icon>
+                </AppBarButton>
+                <AppBarButton Label="保存" Click="Save_Click">
+                    <AppBarButton.Icon><FontIcon Glyph="&#xE74E;" /></AppBarButton.Icon>
+                </AppBarButton>
+                <AppBarButton Label="另存为" Click="SaveAs_Click">
+                    <AppBarButton.Icon><FontIcon Glyph="&#xE792;" /></AppBarButton.Icon>
+                </AppBarButton>
+                <AppBarSeparator />
+                <AppBarButton x:Name="UndoBtn" Label="撤销" Click="Undo_Click" IsEnabled="False" ToolTipService.ToolTip="撤销 (Ctrl+Z)">
+                    <AppBarButton.Icon><FontIcon Glyph="&#xE7A7;" /></AppBarButton.Icon>
+                </AppBarButton>
+                <AppBarButton x:Name="RedoBtn" Label="重做" Click="Redo_Click" IsEnabled="False" ToolTipService.ToolTip="重做 (Ctrl+Y)">
+                    <AppBarButton.Icon><FontIcon Glyph="&#xE7A6;" /></AppBarButton.Icon>
+                </AppBarButton>
+                <AppBarSeparator />
+                <AppBarButton Label="加载示例" Click="Sample_Click">
+                    <AppBarButton.Icon><FontIcon Glyph="&#xE8A5;" /></AppBarButton.Icon>
+                </AppBarButton>
+                <AppBarSeparator />
+                <!-- OpenCore 版本徽标：点击展开版本选择 / 前往同步（对齐原版 lblVer） -->
+                <AppBarButton x:Name="VersionBadge" Label="OpenCore 版本" Click="VersionBadge_Click">
+                    <AppBarButton.Icon><FontIcon Glyph="&#xE7F4;" /></AppBarButton.Icon>
+                    <AppBarButton.Flyout>
+                        <MenuFlyout x:Name="VersionFlyout" Opening="VersionFlyout_Opening" />
+                    </AppBarButton.Flyout>
+                </AppBarButton>
+                <!-- OC 校验状态灯：紧邻版本徽标，点击跳转校验页（对齐原版顶部校验反馈） -->
+                <AppBarButton x:Name="ValidationBadge" Label="校验状态" Click="ValidationBadge_Click">
+                    <AppBarButton.Icon><FontIcon x:Name="ValidationIcon" Glyph="&#xE946;" /></AppBarButton.Icon>
+                </AppBarButton>
+            </CommandBar>
+            <Frame x:Name="ContentFrame" Grid.Row="1" />
+        </Grid>
+    </Grid>
+</Window>

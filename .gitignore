@@ -1,0 +1,43 @@
+# Build outputs
+**/bin/
+**/obj/
+**/[Dd]ebug/
+**/[Rr]elease/
+dist-*/
+test-*/
+release/
+
+# Backup / disabled source files
+*.bak
+*.bak2
+*.bak3
+*.disabled
+*.orig
+
+# Logs
+*.log
+
+# Temporary diagnostics (not part of the product)
+clean_test.py
+crash_check.py
+diag_folder.py
+diag_window.py
+extract_manifest.py
+final_build_test.py
+fix_icons.py
+focus_window.py
+launch_shot.py
+matrix_test.py
+quickbuild.py
+rebuild.py
+restyle_pages.py
+screenshot.py
+stability_test.py
+
+# OS / editor cruft
+Thumbs.db
+desktop.ini
+.vs/
+.idea/
+*.suo
+*.user
