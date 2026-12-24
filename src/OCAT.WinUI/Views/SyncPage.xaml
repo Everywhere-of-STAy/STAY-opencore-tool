@@ -14,7 +14,7 @@
 
         <StackPanel Grid.Row="0">
             <TextBlock Text="同步更新" FontSize="24" FontWeight="SemiBold" />
-            <TextBlock Text="检查 OpenCore / Kext 最新版本 · 国内 GitHub 加速镜像支持"
+            <TextBlock Text="检查 OpenCore 最新版本 · 一键下载并自动同步 · 国内 GitHub 加速"
                        FontSize="13" Opacity="0.7" />
         </StackPanel>
 
@@ -33,9 +33,9 @@
                 <Grid ColumnDefinitions="Auto,*">
                     <TextBlock Grid.Column="0" Text="同步" VerticalAlignment="Center" Width="70" />
                     <StackPanel Grid.Column="1" Orientation="Horizontal">
-                        <Button Content="在线同步全量包" Click="SyncOnline_Click" />
+                        <Button Content="一键下载并同步" Click="SyncOnline_Click" Style="{StaticResource AccentButtonStyle}" />
                         <Button Content="导入本地全量包…" Click="ImportLocal_Click" Margin="12,0,0,0" />
-                        <TextBlock Text="下载走国内加速节点，可下方切换镜像" FontSize="11" Opacity="0.6" VerticalAlignment="Center" Margin="16,0,0,0" TextWrapping="Wrap" />
+                        <TextBlock Text="自动下载 → 解压 → 导入模板 → 切换版本，走国内加速节点" FontSize="11" Opacity="0.6" VerticalAlignment="Center" Margin="16,0,0,0" TextWrapping="Wrap" />
                     </StackPanel>
                 </Grid>
                 <Grid ColumnDefinitions="Auto,*" >
@@ -46,10 +46,17 @@
             </StackPanel>
         </Border>
 
-        <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,0,0,12">
-            <TextBlock Text="{Binding Status}" VerticalAlignment="Center" FontSize="13" Opacity="0.8" TextWrapping="Wrap" />
-            <HyperlinkButton Content="打开 OpenCore 发布页" Click="OpenReleases_Click" />
-        </StackPanel>
+        <Grid Grid.Row="2" Margin="0,0,0,12" ColumnSpacing="12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel Spacing="6">
+                <TextBlock Text="{Binding Status}" FontSize="13" Opacity="0.8" TextWrapping="Wrap" />
+                <ProgressBar Minimum="0" Maximum="100" Value="{Binding DownloadProgress}" Height="4" />
+            </StackPanel>
+            <HyperlinkButton Grid.Column="1" Content="打开 OpenCore 发布页" Click="OpenReleases_Click" VerticalAlignment="Center" />
+        </Grid>
 
         <Border Grid.Row="3" BorderThickness="1" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                 Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" CornerRadius="14">
@@ -60,7 +67,7 @@
                             <TextBlock Grid.Column="0" Text="{Binding Name}" VerticalAlignment="Center" FontSize="14" />
                             <TextBlock Grid.Column="1" Text="{Binding LatestVersion}" VerticalAlignment="Center" FontSize="12" Opacity="0.7" />
                             <TextBlock Grid.Column="2" Text="{Binding SizeText}" VerticalAlignment="Center" FontSize="12" Opacity="0.7" />
-                            <Button Grid.Column="3" Content="下载" Click="Download_Click" Tag="{Binding}" />
+                            <Button Grid.Column="3" Content="下载并同步" Click="Download_Click" Tag="{Binding}" />
                         </Grid>
                     </DataTemplate>
                 </ListView.ItemTemplate>

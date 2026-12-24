@@ -23,7 +23,8 @@ public sealed partial class EspMountPage : Page
     protected override void OnNavigatedTo(NavigationEventArgs e)
     {
         base.OnNavigatedTo(e);
-        // 进入页面时自动扫描一次
-        ViewModel.RefreshCommand.Execute(null);
+        // 进入页面即一键完成：自动检测 → 优选 ESP → 自动分配盘符 → 挂载并打开 EFI 目录。
+        // 用户无需手动扫描、选择分区或填写盘符。
+        ViewModel.AutoMountCommand.Execute(null);
     }
 }

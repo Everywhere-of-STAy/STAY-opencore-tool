@@ -31,6 +31,7 @@ public static class Program
                 var context = new DispatcherQueueSynchronizationContext(
                     DispatcherQueue.GetForCurrentThread());
                 System.Threading.SynchronizationContext.SetSynchronizationContext(context);
+                App.LaunchArgs = args;
                 new App();
             });
         }

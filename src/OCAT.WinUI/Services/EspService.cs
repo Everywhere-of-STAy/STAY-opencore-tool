@@ -1,5 +1,7 @@
 using System.Diagnostics;
 using System.Management;
+using System.Runtime.InteropServices;
+using Microsoft.Win32.SafeHandles;
 
 namespace OCAT.WinUI.Services;
 
@@ -23,11 +25,44 @@ public sealed class EspPartition
     /// <summary>磁盘/分区描述（来自 Win32_DiskPartition）</summary>
     public string PartitionInfo { get; set; } = string.Empty;
 
+    /// <summary>是否为自动优选的最佳 ESP（★ 推荐）</summary>
+    public bool IsRecommended { get; set; }
+
+    /// <summary>主标题：人话描述「是什么 · 多大 · 挂在哪」，自动优选带 ★ 推荐。</summary>
     public string DisplayName =>
-        (string.IsNullOrEmpty(DriveLetter) ? "未挂载" : DriveLetter) +
+        (IsRecommended ? "★ " : "") +
+        (string.IsNullOrEmpty(Label) ? "ESP 系统分区" : $"ESP · {Label}") +
         "  ·  " + FormatSize(Capacity) +
-        (string.IsNullOrEmpty(Label) ? "" : "  ·  " + Label) +
-        (string.IsNullOrEmpty(PartitionInfo) ? "" : "  ·  " + PartitionInfo);
+        "  [" + (string.IsNullOrEmpty(DriveLetter) ? "待挂载" : DriveLetter) + "]";
+
+    /// <summary>副标题：精简的磁盘分区与卷标识，不再堆一长串 GUID 路径。</summary>
+    public string SubTitle
+    {
+        get
+        {
+            var parts = new List<string>();
+            if (!string.IsNullOrEmpty(PartitionInfo)) parts.Add(PartitionInfo);
+            var shortId = ShortVolumeId;
+            if (!string.IsNullOrEmpty(shortId)) parts.Add(shortId);
+            return parts.Count == 0 ? "EFI 系统分区 · 未分配到已知磁盘" : string.Join("  ·  ", parts);
+        }
+    }
+
+    /// <summary>从 \\?\Volume{guid}\ 提取短卷标识，如「卷 8F3A12C4」。</summary>
+    public string ShortVolumeId
+    {
+        get
+        {
+            var open = DeviceId.IndexOf('{');
+            var close = DeviceId.IndexOf('}');
+            if (open >= 0 && close > open)
+            {
+                var guid = DeviceId.Substring(open + 1, close - open - 1);
+                return "卷 " + (guid.Length >= 8 ? guid.Substring(0, 8).ToUpperInvariant() : guid);
+            }
+            return string.Empty;
+        }
+    }
 
     public string EffectivePath => string.IsNullOrEmpty(DriveLetter) ? "" : DriveLetter + "\\";
 
@@ -54,7 +89,9 @@ public static class EspService
     public static IReadOnlyList<EspPartition> Enumerate()
     {
         var result = new List<EspPartition>();
-        var partitionInfoMap = GetEspPartitionInfo();
+        var partitionInfoMap = GetEspPartitionInfo(); // 兜底：无法精确定位物理磁盘时使用
+        var diskModels = GetDiskModels();
+        var partitionOffsets = GetPartitionOffsets();
 
         try
         {
@@ -93,13 +130,14 @@ public static class EspService
                     if (!isEsp)
                         continue;
 
+                    var diskInfo = ResolveDiskPartitionInfo(deviceId, diskModels, partitionOffsets);
                     result.Add(new EspPartition
                     {
                         DeviceId = deviceId,
                         DriveLetter = string.IsNullOrEmpty(drive) ? null : drive,
                         Label = label,
                         Capacity = capacity,
-                        PartitionInfo = partitionInfoMap
+                        PartitionInfo = string.IsNullOrEmpty(diskInfo) ? partitionInfoMap : diskInfo
                     });
                 }
             }
@@ -110,6 +148,117 @@ public static class EspService
         }
 
         return result;
+    }
+
+    /// <summary>
+    /// 一键自动检测并挂载最佳 ESP，无需用户手动扫描、选分区或填盘符。
+    /// 优先复用已挂载且含 EFI\OC\config.plist 的分区，其次已挂载含 EFI 的分区，
+    /// 再其次 GPT 明确标记为 EFI System 的未挂载分区；盘符被占用时自动挑空闲盘符。
+    /// 返回 EFI 目录路径（若返回 null，错误信息见 message）。
+    /// </summary>
+    public static string? AutoMount(out string message, string preferredDrive = "S")
+    {
+        IReadOnlyList<EspPartition> list;
+        try
+        {
+            list = Enumerate();
+        }
+        catch (Exception ex)
+        {
+            message = $"自动检测 ESP 失败：{ex.Message}";
+            return null;
+        }
+
+        if (list.Count == 0)
+        {
+            message = "未找到 EFI 系统分区。请确认磁盘为 GPT 分区表且存在 ESP（通常 100–600 MB FAT32）。";
+            return null;
+        }
+
+        var best = PickBest(list);
+        if (best is null)
+        {
+            message = "未找到 EFI 系统分区。请确认磁盘为 GPT 分区表且存在 ESP（通常 100–600 MB FAT32）。";
+            return null;
+        }
+
+        string drive;
+        bool newlyMounted = false;
+        if (!string.IsNullOrEmpty(best.DriveLetter))
+        {
+            drive = best.DriveLetter!;
+        }
+        else
+        {
+            var mounted = Mount(best, preferredDrive, out var error);
+            if (mounted is null)
+            {
+                message = $"自动挂载失败：{error}";
+                return null;
+            }
+            drive = mounted;
+            best.DriveLetter = mounted;
+            newlyMounted = true;
+        }
+
+        var efiDir = Path.Combine(drive + "\\", "EFI");
+        var hasEfi = Directory.Exists(efiDir);
+        var hasConfig = File.Exists(Path.Combine(efiDir, "OC", "config.plist"));
+        var detail = hasConfig ? " · 已发现 EFI\\OC\\config.plist"
+                   : hasEfi ? " · 已发现 EFI 目录"
+                   : " · 该分区暂未包含 EFI 目录";
+        message = (newlyMounted ? "已自动挂载到 " : "已自动定位到 ") + drive + detail
+                  + (list.Count > 1 ? $"（检测到 {list.Count} 个 ESP，已优选最佳分区）" : "");
+        return hasEfi ? efiDir : drive + "\\";
+    }
+
+    /// <summary>从已枚举的 ESP 中自动优选最佳分区（服务层与界面层共用同一判定）。</summary>
+    public static EspPartition? PickBest(IReadOnlyList<EspPartition> list)
+    {
+        foreach (var p in list) p.IsRecommended = false;
+        var best = list.OrderByDescending(AutoScore).ThenByDescending(p => p.Capacity).FirstOrDefault();
+        if (best is not null) best.IsRecommended = true;
+        return best;
+    }
+
+    /// <summary>自动选择优先级：已挂载含 OC 配置 &gt; 已挂载含 EFI &gt; GPT 明确标记 &gt; 其它。</summary>
+    private static int AutoScore(EspPartition p)
+    {
+        int score = 0;
+        if (!string.IsNullOrEmpty(p.DriveLetter))
+        {
+            score += 10;
+            var drive = p.DriveLetter!;
+            if (Directory.Exists(Path.Combine(drive + "\\", "EFI"))) score += 20;
+            if (File.Exists(Path.Combine(drive + "\\", "EFI", "OC", "config.plist"))) score += 30;
+        }
+        else if (!string.IsNullOrEmpty(p.PartitionInfo))
+        {
+            score += 5; // GPT 中明确标记为 EFI System 的未挂载分区
+        }
+        return score;
+    }
+
+    /// <summary>以管理员权限重启自身并带参数执行一键挂载（用于非管理员时的一键提权）。</summary>
+    public static bool TryRelaunchElevated(string argument = "--auto-mount-esp")
+    {
+        var exe = Environment.ProcessPath;
+        if (string.IsNullOrEmpty(exe) || !File.Exists(exe)) return false;
+        try
+        {
+            Process.Start(new ProcessStartInfo
+            {
+                FileName = exe,
+                Arguments = argument,
+                UseShellExecute = true,
+                Verb = "runas"
+            });
+            return true;
+        }
+        catch
+        {
+            return false; // 用户取消了 UAC 弹窗或提权被策略拒绝
+        }
     }
 
     /// <summary>把 ESP 挂载到指定盘符（mountvol，需管理员权限）。</summary>
@@ -265,8 +414,8 @@ public static class EspService
         var used = new HashSet<string>(
             DriveInfo.GetDrives().Select(d => d.Name.TrimEnd('\\').TrimEnd(':')),
             StringComparer.OrdinalIgnoreCase);
-        // 优先 S-Z（ESP 常用），再 R..C
-        var candidates = "ZYXWVUTSRQPONMLKJIHGFEDC";
+        // 优先 S-Z（ESP 常用，S 排最前），再 R..C；原串从 Z 开始，与注释和首选盘符 S 相反
+        var candidates = "STUVWXYZRQPONMLKJIHGFEDC";
         foreach (var ch in candidates)
         {
             var l = ch.ToString();
@@ -308,5 +457,111 @@ public static class EspService
         }
         catch { /* 忽略 */ }
         return string.Empty;
+    }
+
+    // ---- 精确定位每个 ESP 的所属物理磁盘（IOCTL_VOLUME_GET_VOLUME_DISK_EXTENTS）----
+    // 不依赖盘符与 WMI 关联猜测，即使 ESP 未挂载盘符或系统存在多个 ESP 也能准确对应到磁盘号/型号/分区号。
+
+    private const uint IOCTL_VOLUME_GET_VOLUME_DISK_EXTENTS = 0x00560000;
+
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    private static extern SafeFileHandle CreateFileW(
+        string lpFileName, uint dwDesiredAccess, uint dwShareMode, IntPtr lpSecurityAttributes,
+        uint dwCreationDisposition, uint dwFlagsAndAttributes, IntPtr hTemplateFile);
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    private static extern bool DeviceIoControl(
+        SafeFileHandle hDevice, uint dwIoControlCode, IntPtr lpInBuffer, uint nInBufferSize,
+        IntPtr lpOutBuffer, uint nOutBufferSize, out uint lpBytesReturned, IntPtr lpOverlapped);
+
+    private static bool GetVolumeDiskAndOffset(string volumeDeviceId, out int diskNumber, out ulong startingOffset)
+    {
+        diskNumber = -1;
+        startingOffset = 0;
+        if (string.IsNullOrEmpty(volumeDeviceId)) return false;
+
+        // IOCTL_VOLUME_GET_VOLUME_DISK_EXTENTS 属于 FILE_ANY_ACCESS，
+        // 以 0 访问权限打开即可，普通权限下也能查到所属物理磁盘，无需管理员。
+        using var handle = CreateFileW(volumeDeviceId, 0, 3, IntPtr.Zero, 3, 0, IntPtr.Zero);
+        if (handle.IsInvalid) return false;
+
+        // VOLUME_DISK_EXTENTS: DWORD NumberOfDiskExtents + 4 字节对齐 + DISK_EXTENT[DiskNumber(4) + StartingOffset(8) + ExtentLength(8)]
+        var buffer = Marshal.AllocHGlobal(4096);
+        try
+        {
+            if (!DeviceIoControl(handle, IOCTL_VOLUME_GET_VOLUME_DISK_EXTENTS,
+                    IntPtr.Zero, 0, buffer, 4096, out var returned, IntPtr.Zero))
+                return false;
+            // 至少要有 NumberOfDiskExtents(4) + 对齐(4) + 首个 DISK_EXTENT(24) = 32 字节，
+            // 否则读到的是未初始化内存，绝不能用于磁盘归属判断。
+            if (returned < 32) return false;
+            if (Marshal.ReadInt32(buffer) <= 0) return false;
+            var extent = IntPtr.Add(buffer, 8);
+            diskNumber = Marshal.ReadInt32(extent);
+            startingOffset = (ulong)Marshal.ReadInt64(extent, 4);
+            return diskNumber >= 0;
+        }
+        catch { return false; }
+        finally { Marshal.FreeHGlobal(buffer); }
+    }
+
+    private static Dictionary<int, string> GetDiskModels()
+    {
+        var map = new Dictionary<int, string>();
+        try
+        {
+            using var searcher = new ManagementObjectSearcher(
+                "root\\CIMV2", "SELECT Index, Model FROM Win32_DiskDrive");
+            foreach (var d in searcher.Get())
+            {
+                using (d)
+                {
+                    if (int.TryParse(d["Index"]?.ToString(), out var idx))
+                    {
+                        var model = (d["Model"]?.ToString() ?? string.Empty).Trim();
+                        if (model.Length > 34) model = model.Substring(0, 34).TrimEnd() + "…";
+                        map[idx] = model;
+                    }
+                }
+            }
+        }
+        catch { /* 忽略 */ }
+        return map;
+    }
+
+    private static Dictionary<(int Disk, ulong Offset), int> GetPartitionOffsets()
+    {
+        var map = new Dictionary<(int, ulong), int>();
+        try
+        {
+            using var searcher = new ManagementObjectSearcher(
+                "root\\CIMV2", "SELECT DiskIndex, PartitionNumber, StartingOffset FROM Win32_DiskPartition");
+            foreach (var p in searcher.Get())
+            {
+                using (p)
+                {
+                    if (int.TryParse(p["DiskIndex"]?.ToString(), out var disk) &&
+                        int.TryParse(p["PartitionNumber"]?.ToString(), out var num) &&
+                        ulong.TryParse(p["StartingOffset"]?.ToString(), out var offset))
+                        map[(disk, offset)] = num;
+                }
+            }
+        }
+        catch { /* 忽略 */ }
+        return map;
+    }
+
+    private static string ResolveDiskPartitionInfo(
+        string volumeDeviceId,
+        Dictionary<int, string> diskModels,
+        Dictionary<(int Disk, ulong Offset), int> partitionOffsets)
+    {
+        if (!GetVolumeDiskAndOffset(volumeDeviceId, out var disk, out var offset)) return string.Empty;
+        var text = $"磁盘 {disk}";
+        if (diskModels.TryGetValue(disk, out var model) && !string.IsNullOrWhiteSpace(model))
+            text += $"（{model}）";
+        if (partitionOffsets.TryGetValue((disk, offset), out var partNum))
+            text += $" · 分区 {partNum}";
+        return text;
     }
 }

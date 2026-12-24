@@ -110,6 +110,11 @@ public sealed class DatabaseViewModel : ObservableObject
         GenerateEfiCommand = new RelayCommand(async _ => await GenerateEfi(), _ => SelectedConfig is not null || _main.HasDocument);
         BackupEfiCommand = new RelayCommand(async _ => await BackupEfi());
         OpenDirCommand = new RelayCommand(_ => OpenDir());
+        // 文档打开/关闭会改变 HasDocument，必须刷新「生成 EFI」按钮可用性，否则按钮一直停在旧状态
+        _main.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(MainViewModel.HasDocument)) RaiseCommands();
+        };
     }
 
     private void ApplyFilter()

@@ -103,8 +103,11 @@ public static class OcValidateService
         var debug = Find(misc, "Debug");
         if (debug is not null)
         {
+            // SampleConfig.plist 里 DisplayLevel=2147483648（0x80000000），超过 int.MaxValue；
+            // 用 int.TryParse 会让真实的高调试级别永远漏检，改用 ulong。
             var level = GetScalar(debug, "DisplayLevel");
-            if (level is not null && int.TryParse(level, out var lv) && lv > 1)
+            if (level is not null && ulong.TryParse(level, System.Globalization.NumberStyles.Integer,
+                    System.Globalization.CultureInfo.InvariantCulture, out var lv) && lv > 1)
                 issues.Add(new ValidationIssue { Severity = ValidationIssue.SeverityLevel.Warning, Section = "Misc.Debug", Message = $"DisplayLevel={lv}：调试输出级别较高，正式使用建议设为 1 或更低。" });
         }
     }
@@ -179,7 +182,9 @@ public static class OcValidateService
         if (add is null) return;
 
         // csr-active-config 检查 SIP 配置
-        var guid = add.Children.FirstOrDefault(c => c.Key.Contains("7C436057", StringComparison.OrdinalIgnoreCase));
+        // OpenCore 标准 NVRAM GUID 是 7C436110-AB2A-4BBB-A880-FE41995C9F82，
+        // 原写成 7C436057，导致 SIP 设置提示永远不触发。
+        var guid = add.Children.FirstOrDefault(c => c.Key.Contains("7C436110", StringComparison.OrdinalIgnoreCase));
         if (guid is not null)
         {
             var csr = Find(guid, "csr-active-config");

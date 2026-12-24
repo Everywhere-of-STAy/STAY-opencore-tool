@@ -66,6 +66,8 @@ public sealed class KextDownloadViewModel : ObservableObject
     {
         if (IsBusy) return; // 防止重复点击叠加查询
         IsBusy = true;
+        try
+        {
         Status = "正在从 GitHub 查询各 Kext 最新版本…";
         KextService.SetMirror(Mirror);
 
@@ -107,7 +109,12 @@ public sealed class KextDownloadViewModel : ObservableObject
             if (string.IsNullOrEmpty(err)) ok++;
         }
         Status = $"版本查询完成：{ok}/{total} 成功。";
-        IsBusy = false;
+        }
+        catch (Exception ex)
+        {
+            Status = $"版本查询异常：{ex.Message}";
+        }
+        finally { IsBusy = false; }
     }
 
     private async Task DownloadSelected()
@@ -129,18 +136,25 @@ public sealed class KextDownloadViewModel : ObservableObject
 
         IsBusy = true;
         int success = 0, fail = 0;
-        foreach (var k in selected)
+        try
         {
-            Status = $"正在下载并注入 {k.Name}…";
-            var (ok, msg, configChanged) = await KextService.DownloadAndInjectAsync(k.Repo, EfiRoot, _main.Document, Mirror);
-            if (ok) success++; else fail++;
-            // 注入改写了当前文档的 Kernel.Add：必须通知中枢刷新校验灯、dirty 标记与撤销栈，
-            // 否则用户看到的校验状态是旧的，且撤销/保存行为不一致。
-            if (ok && configChanged) _main.MarkDirty();
-            Status = msg;
+            foreach (var k in selected)
+            {
+                Status = $"正在下载并注入 {k.Name}…";
+                var (ok, msg, configChanged) = await KextService.DownloadAndInjectAsync(k.Repo, EfiRoot, _main.Document, Mirror);
+                if (ok) success++; else fail++;
+                // 注入改写了当前文档的 Kernel.Add：必须通知中枢刷新校验灯、dirty 标记与撤销栈，
+                // 否则用户看到的校验状态是旧的，且撤销/保存行为不一致。
+                if (ok && configChanged) _main.MarkDirty();
+                Status = msg;
+            }
+            Status = $"批量完成：成功 {success}，失败 {fail}。Kext 已注入 {Path.Combine(EfiRoot, "OC", "Kexts")}";
         }
-        IsBusy = false;
-        Status = $"批量完成：成功 {success}，失败 {fail}。Kext 已注入 {Path.Combine(EfiRoot, "OC", "Kexts")}";
+        catch (Exception ex)
+        {
+            Status = $"批量下载异常：{ex.Message}";
+        }
+        finally { IsBusy = false; }
     }
 
     private void OpenKextsDir()

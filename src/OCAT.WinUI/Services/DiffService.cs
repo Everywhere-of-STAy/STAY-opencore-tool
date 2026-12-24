@@ -59,8 +59,9 @@ public static class DiffService
         // 字典：按键对比
         if (oldNode.Kind == PlistValueKind.Dictionary && newNode.Kind == PlistValueKind.Dictionary)
         {
-            var oldMap = oldNode.Children.ToDictionary(n => n.Key, StringComparer.OrdinalIgnoreCase);
-            var newMap = newNode.Children.ToDictionary(n => n.Key, StringComparer.OrdinalIgnoreCase);
+            // 畸形 plist 可能有重复键，ToDictionary 会抛异常让对比功能整个失效。
+            var oldMap = ToSafeMap(oldNode.Children);
+            var newMap = ToSafeMap(newNode.Children);
 
             foreach (var key in oldMap.Keys.Except(newMap.Keys, StringComparer.OrdinalIgnoreCase))
                 Add(result, DiffKind.Removed, Join(path, key), Describe(oldMap[key]), "");
@@ -93,6 +94,14 @@ public static class DiffService
         // 叶子：比较类型与值
         if (oldNode.Kind != newNode.Kind || !string.Equals(oldNode.Scalar, newNode.Scalar, StringComparison.Ordinal))
             Add(result, DiffKind.Modified, path, Describe(oldNode), Describe(newNode));
+    }
+
+    private static Dictionary<string, PlistNode> ToSafeMap(IEnumerable<PlistNode> nodes)
+    {
+        var map = new Dictionary<string, PlistNode>(StringComparer.OrdinalIgnoreCase);
+        foreach (var n in nodes)
+            if (!map.ContainsKey(n.Key)) map[n.Key] = n;
+        return map;
     }
 
     private static void Add(DiffResult result, DiffKind kind, string path, string oldV, string newV)

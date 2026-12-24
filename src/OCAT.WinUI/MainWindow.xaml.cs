@@ -82,6 +82,14 @@ public sealed partial class MainWindow : Window
             RefreshVersionBadge();
             ViewModel.RefreshValidation();
         };
+
+        // 提权重启（--auto-mount-esp）后直达 ESP 页，自动完成检测与挂载
+        if (App.LaunchArgs.Any(a => string.Equals(a, "--auto-mount-esp", StringComparison.OrdinalIgnoreCase)))
+        {
+            var items = NavList.Items.OfType<ListViewItem>().ToList();
+            var espIndex = items.FindIndex(i => string.Equals(i.Tag?.ToString(), "EspMount", StringComparison.Ordinal));
+            if (espIndex >= 0) NavList.SelectedIndex = espIndex;
+        }
     }
 
     private void RefreshVersionBadge()
@@ -156,6 +164,7 @@ public sealed partial class MainWindow : Window
     private void Save_Click(object sender, RoutedEventArgs e) => ViewModel.SaveCommand.Execute(null);
     private void SaveAs_Click(object sender, RoutedEventArgs e) => ViewModel.SaveAsCommand.Execute(null);
     private void Sample_Click(object sender, RoutedEventArgs e) => ViewModel.LoadSampleCommand.Execute(null);
+    private void QuickMountEsp_Click(object sender, RoutedEventArgs e) => NavigateTo("EspMount");
     private void Undo_Click(object sender, RoutedEventArgs e) => ViewModel.UndoCommand.Execute(null);
     private void Redo_Click(object sender, RoutedEventArgs e) => ViewModel.RedoCommand.Execute(null);
 

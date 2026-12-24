@@ -234,10 +234,38 @@ public static class KextService
                 var bundlePath = Path.GetFileName(kextDir);
                 if (string.IsNullOrEmpty(bundlePath) || !seen.Add(bundlePath)) continue;
 
-                // 同名旧 kext 先删再拷，保证是完整最新版
+                // 原子替换：先拷到暂存目录，再把旧版挪作备份，新版就位后才删备份。
+                // 原实现先删旧 kext 再拷贝，一旦磁盘满/权限不足，用户 EFI 里的旧驱动一并丢失。
                 var dest = Path.Combine(kextsDir, bundlePath);
-                if (Directory.Exists(dest)) Directory.Delete(dest, true);
-                CopyDirectory(kextDir, dest);
+                var tag = Guid.NewGuid().ToString("N");
+                var staging = Path.Combine(kextsDir, "." + bundlePath + "." + tag + ".tmp");
+                var backup = Path.Combine(kextsDir, "." + bundlePath + "." + tag + ".bak");
+                bool movedBackup = false;
+                try
+                {
+                    CopyDirectory(kextDir, staging);
+                    if (Directory.Exists(dest))
+                    {
+                        Directory.Move(dest, backup);
+                        movedBackup = true;
+                    }
+                    Directory.Move(staging, dest);
+                    if (movedBackup) { Directory.Delete(backup, true); movedBackup = false; }
+                }
+                catch
+                {
+                    // 新版就位前失败：把旧版挪回去，EFI 不留空位
+                    if (movedBackup && !Directory.Exists(dest))
+                    {
+                        try { Directory.Move(backup, dest); movedBackup = false; } catch { }
+                    }
+                    throw;
+                }
+                finally
+                {
+                    try { if (Directory.Exists(staging)) Directory.Delete(staging, true); } catch { }
+                    try { if (movedBackup && Directory.Exists(backup)) Directory.Delete(backup, true); } catch { }
+                }
                 copied.Add(bundlePath);
 
                 if (doc is not null && InjectIntoConfig(doc, bundlePath, kextDir) > 0)
@@ -280,6 +308,7 @@ public static class KextService
 
         // 查找已有条目
         var entry = add.Children.FirstOrDefault(c => OcValidateService.Find(c, "BundlePath")?.Scalar == bundlePath);
+        bool isNew = entry is null;
         if (entry is null)
         {
             entry = new PlistNode { Kind = PlistValueKind.Dictionary };
@@ -304,8 +333,10 @@ public static class KextService
         SetDictValue(entry, "BundlePath", bundlePath, PlistValueKind.String);
         SetDictValue(entry, "Enabled", "true", PlistValueKind.Boolean);
         SetDictValue(entry, "ExecutablePath", executable, PlistValueKind.String);
-        // 空串是非法值，ocvalidate 会报 MinKernel invalid；Sample.plist 默认用 Any
-        SetDictValue(entry, "MinKernel", "Any", PlistValueKind.String);
+        // 空串是非法值，ocvalidate 会报 MinKernel invalid；Sample.plist 默认用 Any。
+        // 但只能给新建条目设默认值：已有条目可能带了 MinKernel/MaxKernel 版本限制
+        // （如 AirportItlwm 固定 Sonoma 14.4），无条件覆写成 Any 会破坏这些限制。
+        if (isNew) SetDictValue(entry, "MinKernel", "Any", PlistValueKind.String);
         SetDictValue(entry, "PlistPath", "Contents/Info.plist", PlistValueKind.String);
         doc.IsDirty = true;
         return 1;

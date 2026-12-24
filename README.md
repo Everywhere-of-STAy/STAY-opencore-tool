@@ -1,7 +1,6 @@
 # STAY-opencore tool
 
-> 基于 `ic005k/OCAuxiliaryTools`（Qt5/6 + C++，约 3.7 万行）重构的 WinUI 3 (C#) OpenCore 配置工具，属 STAY 黑苹果工具系列。
-> 把 OpenCore `config.plist` 配置城堡从 Qt/C++ 的旧城墙，迁到 Fluent Design 的新地基。
+OpenCore `config.plist` 配置工具，WinUI 3 (C#)，STAY 黑苹果工具系列之一。功能参照 `ic005k/OCAuxiliaryTools`（Qt/C++），代码独立重写，不与其共用代码。
 
 ## 技术栈
 

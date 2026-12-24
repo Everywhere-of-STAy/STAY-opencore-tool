@@ -227,6 +227,12 @@
                     <AppBarButton.Icon><FontIcon Glyph="&#xE8A5;" /></AppBarButton.Icon>
                 </AppBarButton>
                 <AppBarSeparator />
+                <!-- 一键挂载 ESP：自动检测 + 优选 + 挂载 + 打开 EFI 目录 -->
+                <AppBarButton Label="一键挂载 ESP" Click="QuickMountEsp_Click"
+                              ToolTipService.ToolTip="自动检测并挂载 EFI 系统分区，打开 EFI 目录">
+                    <AppBarButton.Icon><FontIcon Glyph="&#xE838;" /></AppBarButton.Icon>
+                </AppBarButton>
+                <AppBarSeparator />
                 <!-- OpenCore 版本徽标：点击展开版本选择 / 前往同步（对齐原版 lblVer） -->
                 <AppBarButton x:Name="VersionBadge" Label="OpenCore 版本" Click="VersionBadge_Click">
                     <AppBarButton.Icon><FontIcon Glyph="&#xE7F4;" /></AppBarButton.Icon>

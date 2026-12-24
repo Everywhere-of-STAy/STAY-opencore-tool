@@ -93,13 +93,23 @@ public static class NetAccelService
         (u.Host.Equals("github.com", StringComparison.OrdinalIgnoreCase) ||
          u.Host.Equals("api.github.com", StringComparison.OrdinalIgnoreCase) ||
          u.Host.EndsWith("githubusercontent.com", StringComparison.OrdinalIgnoreCase) ||
-         u.Host.Equals("githubassets.com", StringComparison.OrdinalIgnoreCase));
+         u.Host.EndsWith("githubassets.com", StringComparison.OrdinalIgnoreCase));
 
     /// <summary>按 URL 形态生成候选地址（快节点优先、坏节点过滤、CDN 保底）。</summary>
     public static List<string> BuildCandidates(string url)
     {
         var result = new List<string>();
-        if (!IsGitHub(url)) { result.Add(url); return result; }
+        // KextService.ApplyMirror 等会把原始 GitHub URL 包成 "https://<mirror>/https://github.com/..."。
+        // 若直接把这个包裹地址当普通 URL，host 是镜像而非 github.com，IsGitHub 判假、
+        // 多节点回退与快节点记忆全部失效，镜像一挂就下载失败。
+        // 还原出原始 GitHub URL 走正常候选生成，同时把用户显式选的包裹地址置于首位。
+        var wrapped = System.Text.RegularExpressions.Regex.Match(
+            url, @"^https?://[^/]+/(https?://(?:github\.com|raw\.githubusercontent\.com|api\.github\.com)/.+)$",
+            System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+        string wrappedUrl = url;
+        if (wrapped.Success) url = wrapped.Groups[1].Value;
+
+        if (!IsGitHub(url)) { result.Add(wrappedUrl); return result; }
 
         string[] nodes;
         bool raw = url.StartsWith("https://raw.githubusercontent.com/", StringComparison.OrdinalIgnoreCase);
@@ -134,6 +144,7 @@ public static class NetAccelService
             result.Add(Rewrite(url, n));
         }
         result.Add(url); // 直连保底
+        if (wrapped.Success) result.Insert(0, wrappedUrl); // 用户显式选定的镜像优先，失败仍可回退
         return result.Distinct(StringComparer.OrdinalIgnoreCase).ToList();
     }
 
@@ -170,6 +181,9 @@ public static class NetAccelService
             }
             catch (Exception ex)
             {
+                // 显式取消不能当成坏节点，也不能继续轮换下一个候选地址，
+                // 否则既取消不生效，又会误拉黑本来健康的加速节点。
+                if (ct.IsCancellationRequested) throw;
                 last = ex;
                 MarkBad(candidate, url);
             }
@@ -194,14 +208,25 @@ public static class NetAccelService
                 if (existing > 0) req.Headers.Range = new RangeHeaderValue(existing, null);
                 using var resp = await Client.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, ct).ConfigureAwait(false);
 
-                // 206=续传有效；200=需从头写；416=Range 越界（本地文件已等于/超过远端大小）
+                // 206=续传有效；200=需从头写；416=Range 越界
                 if (resp.StatusCode == System.Net.HttpStatusCode.OK) existing = 0;
                 if (resp.StatusCode == System.Net.HttpStatusCode.RequestedRangeNotSatisfiable)
                 {
-                    // 文件已完整（上次下载中断但恰好下完）→ 直接认定完成，切勿再 Append
-                    MarkFast(candidate, url);
-                    progress?.Report(100);
-                    return;
+                    // 416 只说明本地长度 >= 远端长度，并不代表文件完整：
+                    // 若本地残留了更大的旧版本/异常文件，直接认定完成会把错误文件交给解压器。
+                    // 从 Content-Range "bytes */12345" 解析远端真实长度，只有恰好相等才算完成。
+                    var cr = resp.Content.Headers.ContentRange;
+                    if (cr is not null && cr.Length is long remoteLen && existing == remoteLen)
+                    {
+                        MarkFast(candidate, url);
+                        progress?.Report(100);
+                        return;
+                    }
+                    // 长度不符或无法确定：删掉本地残件，让后续候选从头重下
+                    try { if (File.Exists(dest)) File.Delete(dest); } catch { }
+                    existing = 0;
+                    last = new IOException($"本地文件长度与远端不符，已清除残件重新下载：{candidate}");
+                    continue;
                 }
                 if (!resp.IsSuccessStatusCode)
                 {
@@ -228,6 +253,8 @@ public static class NetAccelService
             }
             catch (Exception ex)
             {
+                // 取消时立即抛出，不标记坏节点、不继续轮换候选地址
+                if (ct.IsCancellationRequested) throw;
                 last = ex;
                 MarkBad(candidate, url);
             }

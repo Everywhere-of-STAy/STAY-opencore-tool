@@ -136,27 +136,36 @@ public sealed class ToolboxViewModel : ObservableObject
 
     private void ApplyFlags()
     {
+        uint knownMask = 0;
+        foreach (var f in Flags) knownMask |= f.Bit;
         uint v = 0;
         foreach (var f in Flags.Where(f => f.IsChecked)) v |= f.Bit;
-        ParamHex = ParameterService.ToHex(v);
 
         // 写回当前文档
-        if (_main.Document is null) { ParamStatus = "请先打开配置文档（转换结果仍可用）。"; return; }
-        var misc = OcValidateService.Find(_main.Document.Root, "Misc");
         PlistNode? target = null;
-        if (misc is not null)
+        if (_main.Document is not null)
         {
-            if (ParamKind == "DisplayLevel")
+            var misc = OcValidateService.Find(_main.Document.Root, "Misc");
+            if (misc is not null)
             {
-                var dbg = OcValidateService.Find(misc, "Debug");
-                if (dbg is not null) target = OcValidateService.Find(dbg, "DisplayLevel");
-            }
-            else
-            {
-                var boot = OcValidateService.Find(misc, "Boot");
-                if (boot is not null) target = OcValidateService.Find(boot, "ScanPolicy");
+                if (ParamKind == "DisplayLevel")
+                {
+                    var dbg = OcValidateService.Find(misc, "Debug");
+                    if (dbg is not null) target = OcValidateService.Find(dbg, "DisplayLevel");
+                }
+                else
+                {
+                    var boot = OcValidateService.Find(misc, "Boot");
+                    if (boot is not null) target = OcValidateService.Find(boot, "ScanPolicy");
+                }
             }
         }
+        // 位标志表没有覆盖全部 32 位（SampleConfig 的 DisplayLevel=0x80000000 就属于表外位），
+        // 写回时保留这些未列出的位，否则「应用」会静默抹掉原有配置。
+        if (target is not null) v |= ParameterService.ParseValue(target.Scalar) & ~knownMask;
+        ParamHex = ParameterService.ToHex(v);
+
+        if (_main.Document is null) { ParamStatus = "请先打开配置文档（转换结果仍可用）。"; return; }
         if (target is not null)
         {
             // 修复【高危】：DisplayLevel / ScanPolicy 在 plist 里是 <integer>，其值必须是十进制数字文本。
@@ -231,7 +240,17 @@ public sealed class ToolboxViewModel : ObservableObject
         Set("SystemSerialNumber", Serial);
         Set("MLB", Mlb);
         Set("SystemUUID", Uuid);
-        Set("ROM", Rom);
+        // OpenCore 的 PlatformInfo.Generic.ROM 是 <data>（默认 6 字节 MAC 的 base64），
+        // 样例配置里就是 <data></data>；写成 <string> 十六进制文本会让 OpenCore 忽略或报错。
+        var romHex = new string((Rom ?? string.Empty).Where(Uri.IsHexDigit).ToArray());
+        if (romHex.Length > 0 && romHex.Length % 2 == 0 && romHex.Length <= 64)
+        {
+            var node = OcValidateService.Find(generic, "ROM");
+            if (node is null) { node = new PlistNode { Key = "ROM", Kind = PlistValueKind.Data }; generic.Children.Add(node); }
+            node.Kind = PlistValueKind.Data;
+            node.Scalar = Convert.ToBase64String(Convert.FromHexString(romHex));
+            n++;
+        }
 
         if (n > 0) _main.MarkDirty();
         IdentityStatus = $"已写入 {n} 项到 PlatformInfo.Generic。";

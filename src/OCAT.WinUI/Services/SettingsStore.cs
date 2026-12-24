@@ -68,8 +68,19 @@ public static class SettingsStore
     {
         var dir = System.IO.Path.GetDirectoryName(Path);
         if (!string.IsNullOrEmpty(dir)) System.IO.Directory.CreateDirectory(dir);
-        System.IO.File.WriteAllText(Path,
-            JsonSerializer.Serialize(data, new JsonSerializerOptions { WriteIndented = true }));
+        var json = JsonSerializer.Serialize(data, new JsonSerializerOptions { WriteIndented = true });
+        // 原子写：同目录临时文件写完后替换，写入中途异常（磁盘满/权限）不会清空用户现有设置。
+        var temp = System.IO.Path.Combine(dir ?? System.IO.Path.GetTempPath(),
+            ".stay.settings." + Guid.NewGuid().ToString("N") + ".tmp");
+        try
+        {
+            System.IO.File.WriteAllText(temp, json);
+            System.IO.File.Move(temp, Path, true);
+        }
+        finally
+        {
+            try { if (System.IO.File.Exists(temp)) System.IO.File.Delete(temp); } catch { }
+        }
     }
 
     public static string? GetString(string key, string? fallback = null)

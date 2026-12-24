@@ -34,6 +34,17 @@ public sealed class TableCell : ObservableObject
         get => _text;
         set
         {
+            // 表格直接编辑 <integer>/<real> 单元格时，任意文本会写出非法 plist，
+            // 导致 ocvalidate 报错、OpenCore 无法解析配置；非法输入直接拒绝（界面保持原值）。
+            if (Node is not null)
+            {
+                if (Node.Kind == PlistValueKind.Integer &&
+                    !long.TryParse(value, System.Globalization.NumberStyles.Integer,
+                        System.Globalization.CultureInfo.InvariantCulture, out _)) return;
+                if (Node.Kind == PlistValueKind.Real &&
+                    !double.TryParse(value, System.Globalization.NumberStyles.Float,
+                        System.Globalization.CultureInfo.InvariantCulture, out _)) return;
+            }
             if (!SetProperty(ref _text, value)) return;
             if (Node is not null) Node.Scalar = value;
             Edited?.Invoke();

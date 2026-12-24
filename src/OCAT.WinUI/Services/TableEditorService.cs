@@ -55,9 +55,11 @@ public static class TableEditorService
         foreach (var rowNode in arrayNode.Children.Where(n => n.Kind == PlistValueKind.Dictionary))
         {
             var row = new TableRow(idx++, rowNode);
-            // 用字典查找，忽略大小写
-            var dict = rowNode.Children.ToDictionary(
-                n => n.Key, n => n, StringComparer.OrdinalIgnoreCase);
+            // 用字典查找，忽略大小写；畸形配置里同一行可能有重复键，
+            // ToDictionary 会直接抛 ArgumentException 让整页打不开，这里保留首个值。
+            var dict = new Dictionary<string, PlistNode>(StringComparer.OrdinalIgnoreCase);
+            foreach (var cell in rowNode.Children)
+                if (!dict.ContainsKey(cell.Key)) dict[cell.Key] = cell;
             foreach (var col in ordered)
             {
                 dict.TryGetValue(col, out var node);
@@ -108,7 +110,14 @@ public static class TableEditorService
                 {
                     Key = cell.Key,
                     Kind = cell.Kind,
-                    Scalar = cell.Kind == PlistValueKind.Boolean ? "false" : string.Empty
+                    // Integer / Real 节点写空串会序列化成 <integer></integer> 非法 plist，
+                    // 新增行必须给数值类型填 "0"。
+                    Scalar = cell.Kind switch
+                    {
+                        PlistValueKind.Boolean => "false",
+                        PlistValueKind.Integer or PlistValueKind.Real => "0",
+                        _ => string.Empty
+                    }
                 };
                 newRecord.Children.Add(clone);
             }

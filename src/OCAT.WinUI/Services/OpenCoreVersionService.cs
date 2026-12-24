@@ -143,43 +143,66 @@ public static class OpenCoreVersionService
             if (!File.Exists(zipPath)) return (false, "", $"全量包不存在：{zipPath}");
             var dir = PackageDir(version);
             var zipFull = Path.GetFullPath(zipPath);
-
-            // 清空旧包目录，避免残留旧版本文件——但必须保留 zip 自身
-            // （在线同步时 zip 就下载在这个目录里，删掉会导致解压无源文件）
-            foreach (var f in Directory.GetFiles(dir))
+            var parent = Path.GetDirectoryName(dir) ?? Path.GetTempPath();
+            var staging = Path.Combine(parent, "." + Path.GetFileName(dir) + "." + Guid.NewGuid().ToString("N") + ".tmp");
+            try
             {
-                if (string.Equals(Path.GetFullPath(f), zipFull, StringComparison.OrdinalIgnoreCase)) continue;
-                File.Delete(f);
+                // 先解压到暂存目录并校验模板，全部通过后才替换旧目录。
+                // 原实现先清空旧目录再解压，遇到损坏 zip 会连之前同步好的 Sample.plist 一起抹掉。
+                ZipFile.ExtractToDirectory(zipPath, staging, true);
+
+                // OpenCore 全量包里配置模板常见路径：Docs/Sample.plist 或 Sample.plist
+                var sample = Directory.GetFiles(staging, "Sample.plist", SearchOption.AllDirectories).FirstOrDefault();
+                if (sample is null)
+                {
+                    // 退而求其次：找任意名字含 sample 的 plist
+                    sample = Directory.GetFiles(staging, "*.plist", SearchOption.AllDirectories)
+                        .FirstOrDefault(f => Path.GetFileName(f).Contains("sample", StringComparison.OrdinalIgnoreCase));
+                }
+                if (sample is null)
+                    return (false, "", "全量包已导入，但未找到 Sample.plist 配置模板（该版本包结构可能不同）。");
+
+                var stagedTemplate = Path.Combine(staging, "Sample.plist");
+                if (!string.Equals(sample, stagedTemplate, StringComparison.OrdinalIgnoreCase))
+                    File.Copy(sample, stagedTemplate, true);
+
+                // 清空旧包目录，但必须保留 zip 自身（在线同步时 zip 就下载在这个目录里）
+                foreach (var f in Directory.GetFiles(dir))
+                {
+                    if (string.Equals(Path.GetFullPath(f), zipFull, StringComparison.OrdinalIgnoreCase)) continue;
+                    File.Delete(f);
+                }
+                foreach (var d in Directory.GetDirectories(dir)) Directory.Delete(d, true);
+
+                CopyInto(staging, dir, zipFull);
+                var template = Path.Combine(dir, "Sample.plist");
+
+                Save(version);
+                RaiseChanged();
+                return (true, template, $"已导入 OpenCore {version} 全量包，配置模板：{template}");
             }
-            foreach (var d in Directory.GetDirectories(dir)) Directory.Delete(d, true);
-
-            ZipFile.ExtractToDirectory(zipPath, dir, true);
-
-            // OpenCore 全量包里配置模板常见路径：Docs/Sample.plist 或 Sample.plist
-            var sample = Directory.GetFiles(dir, "Sample.plist", SearchOption.AllDirectories).FirstOrDefault();
-            if (sample is null)
+            finally
             {
-                // 退而求其次：找任意名字含 sample 的 plist
-                sample = Directory.GetFiles(dir, "*.plist", SearchOption.AllDirectories)
-                    .FirstOrDefault(f => Path.GetFileName(f).Contains("sample", StringComparison.OrdinalIgnoreCase));
+                try { if (Directory.Exists(staging)) Directory.Delete(staging, true); } catch { /* 清理失败可忽略 */ }
             }
-            if (sample is null)
-                return (false, "", "全量包已导入，但未找到 Sample.plist 配置模板（该版本包结构可能不同）。");
-
-            var template = Path.Combine(dir, "Sample.plist");
-            if (!string.Equals(sample, template, StringComparison.OrdinalIgnoreCase))
-            {
-                if (File.Exists(template)) File.Delete(template);
-                File.Copy(sample, template, true);
-            }
-
-            Save(version);
-            RaiseChanged();
-            return (true, template, $"已导入 OpenCore {version} 全量包，配置模板：{template}");
         }
         catch (Exception ex)
         {
             return (false, "", $"导入全量包失败：{ex.Message}");
         }
+    }
+
+    private static void CopyInto(string src, string dst, string? preserveFile)
+    {
+        Directory.CreateDirectory(dst);
+        foreach (var f in Directory.GetFiles(src))
+        {
+            var target = Path.Combine(dst, Path.GetFileName(f));
+            if (preserveFile is not null &&
+                string.Equals(Path.GetFullPath(target), preserveFile, StringComparison.OrdinalIgnoreCase)) continue;
+            File.Copy(f, target, true);
+        }
+        foreach (var d in Directory.GetDirectories(src))
+            CopyInto(d, Path.Combine(dst, Path.GetFileName(d)), preserveFile);
     }
 }

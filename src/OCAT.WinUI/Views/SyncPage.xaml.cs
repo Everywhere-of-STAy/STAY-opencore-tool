@@ -1,5 +1,6 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Navigation;
 using OCAT.WinUI.Services;
 using OCAT.WinUI.ViewModels;
 
@@ -19,6 +20,18 @@ public sealed partial class SyncPage : Page
         ViewModel.OnVersionSynced = () => { };
     }
 
+    private bool _autoChecked;
+
+    protected override void OnNavigatedTo(NavigationEventArgs e)
+    {
+        base.OnNavigatedTo(e);
+        // 首次进入页面自动检查最新版本；失败时不再每次切页都重复请求，可手点「检查更新」重试
+        if (_autoChecked) return;
+        _autoChecked = true;
+        if (ViewModel.Items.Count == 0 && !ViewModel.IsChecking)
+            ViewModel.CheckCommand.Execute(null);
+    }
+
     private void Check_Click(object sender, RoutedEventArgs e) => ViewModel.CheckCommand.Execute(null);
     private void SyncOnline_Click(object sender, RoutedEventArgs e) => ViewModel.SyncOnlineCommand.Execute(null);
     private void ImportLocal_Click(object sender, RoutedEventArgs e) => ViewModel.ImportLocalCommand.Execute(null);
@@ -26,6 +39,6 @@ public sealed partial class SyncPage : Page
     private void Download_Click(object sender, RoutedEventArgs e)
     {
         if ((sender as Button)?.Tag is ReleaseItem item)
-            ViewModel.OpenDownloadCommand.Execute(item);
+            ViewModel.DownloadAndSyncCommand.Execute(item);
     }
 }

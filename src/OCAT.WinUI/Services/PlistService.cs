@@ -128,6 +128,13 @@ public static class PlistService
 
     public static void SaveToFile(PlistDocument doc, string path)
     {
+        // 原子写：先写同目录临时文件，完整落盘后再替换目标。
+        // 直接 XmlWriter.Create(path) 会立即清空原文件，一旦磁盘满/字符非法/权限不足，
+        // 用户的 config.plist 会被截断成半截，整个 EFI 配置报废。
+        var fullPath = Path.GetFullPath(path);
+        var dir = Path.GetDirectoryName(fullPath) ?? string.Empty;
+        if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
+        var temp = Path.Combine(dir, "." + Path.GetFileName(fullPath) + "." + Guid.NewGuid().ToString("N") + ".tmp");
         var xdoc = Serialize(doc);
         var settings = new XmlWriterSettings
         {
@@ -136,10 +143,18 @@ public static class PlistService
             IndentChars = "    ",
             OmitXmlDeclaration = false
         };
-        using var writer = XmlWriter.Create(path, settings);
-        xdoc.Save(writer);
-        doc.FilePath = path;
-        doc.IsDirty = false;
+        try
+        {
+            using (var writer = XmlWriter.Create(temp, settings))
+                xdoc.Save(writer);
+            File.Move(temp, fullPath, true);
+            doc.FilePath = path;
+            doc.IsDirty = false;
+        }
+        finally
+        {
+            try { if (File.Exists(temp)) File.Delete(temp); } catch { /* 清理失败可忽略 */ }
+        }
     }
 
     public static string ToXmlString(PlistDocument doc)

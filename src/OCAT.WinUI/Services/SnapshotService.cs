@@ -26,12 +26,31 @@ public static class SnapshotService
 
     private static string DirFor(string sourcePath)
     {
-        var name = Path.GetFileNameWithoutExtension(sourcePath);
+        var full = Path.GetFullPath(sourcePath);
+        var name = Path.GetFileNameWithoutExtension(full);
         if (string.IsNullOrWhiteSpace(name)) name = "config";
         // 去掉文件名里的非法路径字符
         foreach (var c in Path.GetInvalidFileNameChars())
             name = name.Replace(c, '_');
-        return Path.Combine(RootDir, name);
+        // 仅按文件名分目录时，两块 ESP 上的同名 config.plist 会共用同一份快照，
+        // 回滚时可能把另一块盘的快照恢复到当前盘。用完整路径的短哈希区分来源。
+        var hash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(
+            System.Text.Encoding.UTF8.GetBytes(full)))[..8].ToLowerInvariant();
+        var dir = Path.Combine(RootDir, name + "-" + hash);
+        // 一次性迁移旧版按纯文件名存放的快照，避免老用户升级后看不到历史时间线
+        var legacy = Path.Combine(RootDir, name);
+        if (!Directory.Exists(dir) && Directory.Exists(legacy))
+        {
+            try
+            {
+                Directory.CreateDirectory(dir);
+                foreach (var f in Directory.GetFiles(legacy, "*.plist"))
+                    System.IO.File.Move(f, Path.Combine(dir, Path.GetFileName(f)), true);
+                Directory.Delete(legacy);
+            }
+            catch { /* 迁移失败不阻断新目录使用 */ }
+        }
+        return dir;
     }
 
     /// <summary>保存前为当前磁盘上的配置留档。返回快照路径，失败返回 null。</summary>
